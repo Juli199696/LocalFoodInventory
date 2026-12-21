@@ -40,6 +40,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 LFI_DATA=./.local-data STRATA_URL=http://127.0.0.1:47831/v1 .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8095
 ```
 
+**Hinweis Docker + LLM nur auf localhost:** Lauscht das LLM nur auf `127.0.0.1`
+(bei STrata der Fall), kann der Container es nicht direkt erreichen. Dann den
+mitgelieferten Forwarder starten und die URL anpassen:
+```bash
+./server/strata-forward.sh            # 0.0.0.0:47832 -> 127.0.0.1:47831
+STRATA_URL=http://host.docker.internal:47832/v1 podman compose up -d --build
+```
+
 ### Konfiguration (Env-Variablen)
 | Variable | Default | Bedeutung |
 |---|---|---|
