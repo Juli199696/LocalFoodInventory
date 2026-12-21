@@ -527,7 +527,7 @@ private fun millisToIso(ms: Long): String =
     Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().toString() + "T00:00:00"
 
 @Composable
-private fun MhdRow(effective: String?, auto: Boolean, onPick: (String) -> Unit) {
+fun MhdRow(effective: String?, auto: Boolean, onPick: (String) -> Unit) {
     var show by remember { mutableStateOf(false) }
     val date = effective?.let { isoDate(it) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {

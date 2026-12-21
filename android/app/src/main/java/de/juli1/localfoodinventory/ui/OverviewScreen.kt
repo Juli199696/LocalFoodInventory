@@ -1,5 +1,7 @@
 package de.juli1.localfoodinventory.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,6 +41,7 @@ fun OverviewScreen(modifier: Modifier = Modifier) {
     val expired = items.filter { it.status == "expired" }.sortedBy { it.expiresAt }
     val fridgeCount = items.count { it.location == "fridge" }
     val pantryCount = items.count { it.location == "pantry" }
+    var actionItem by remember { mutableStateOf<Item?>(null) }
 
     LazyColumn(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -57,13 +63,20 @@ fun OverviewScreen(modifier: Modifier = Modifier) {
 
         if (expired.isNotEmpty() || soon.isEmpty()) {
             item { SectionHeader(if (expired.isNotEmpty()) "⚠️ Abgelaufen" else "Ablauf-Liste") }
+            item {
+                Text(
+                    "💡 Tippe auf einen Artikel für Schnellaktionen: Einkaufsliste, Löschen oder MHD korrigieren.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                )
+            }
         }
         if (expired.isNotEmpty()) {
-            items(expired) { ItemRow(it) }
+            items(expired) { ItemRow(it, onClick = { actionItem = it }) }
         }
         if (soon.isNotEmpty()) {
             if (expired.isEmpty()) item { SectionHeader("⏰ Bald fällig") }
-            items(soon) { ItemRow(it) }
+            items(soon) { ItemRow(it, onClick = { actionItem = it }) }
         }
         if (expired.isEmpty() && soon.isEmpty()) {
             item {
@@ -78,6 +91,9 @@ fun OverviewScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+    actionItem?.let { item ->
+        ItemQuickSheet(item = item, onDismiss = { actionItem = null })
     }
 }
 
@@ -99,7 +115,7 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun ItemRow(item: Item) {
+private fun ItemRow(item: Item, onClick: () -> Unit) {
     val color = if (item.status == "expired") StatusExpired else StatusSoon
     val days = runCatching {
         ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(item.expiresAt.take(10)))
@@ -111,8 +127,8 @@ private fun ItemRow(item: Item) {
         else -> "in $days Tagen"
     }
     Card(
-        Modifier.fillMaxWidth(),
-        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.5f)),
+        Modifier.fillMaxWidth().clickable(onClick = onClick),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.5f)),
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(item.emoji, fontSize = 26.sp)
