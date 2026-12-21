@@ -29,8 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import de.juli1.localfoodinventory.BuildConfig
 import de.juli1.localfoodinventory.data.Repo
+import de.juli1.localfoodinventory.data.Updater
+import de.juli1.localfoodinventory.net.GitHubApi
 import kotlinx.coroutines.launch
 
 @Composable
@@ -39,6 +43,11 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context) {
     var urlInput by remember(serverUrl) { mutableStateOf(serverUrl) }
     var status by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
+    var tokenInput by remember { mutableStateOf(Updater.token(context)) }
+    var updateStatus by remember { mutableStateOf<String?>(null) }
+    var updateChecking by remember { mutableStateOf(false) }
+    var pendingRelease by remember { mutableStateOf<GitHubApi.Release?>(null) }
+    var downloadProgress by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -92,9 +101,93 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context) {
         }
 
         Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("🔄 Update via GitHub", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Installiert: ${BuildConfig.VERSION_NAME} (Code ${BuildConfig.VERSION_CODE})",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    "Die App prüft GitHub-Releases und installiert neue Versionen direkt. " +
+                        "Für das private Repo wird ein GitHub-Token (fine-grained, Lesezugriff aufs Repo) benötigt — er bleibt lokal auf dem Gerät.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                )
+                OutlinedTextField(
+                    value = tokenInput,
+                    onValueChange = { tokenInput = it },
+                    label = { Text("GitHub-Token") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    onClick = {
+                        updateChecking = true
+                        updateStatus = null
+                        pendingRelease = null
+                        scope.launch {
+                            Updater.saveToken(context, tokenInput)
+                            GitHubApi.latestRelease(tokenInput.trim()).fold(
+                                onSuccess = { rel ->
+                                    val code = Updater.versionCodeFromTag(rel.tag_name)
+                                    if (code > BuildConfig.VERSION_CODE) {
+                                        pendingRelease = rel
+                                        updateStatus = "Neues Release gefunden: ${rel.tag_name} 🎉"
+                                    } else {
+                                        updateStatus = "✅ Aktuell (${rel.tag_name})"
+                                    }
+                                },
+                                onFailure = { updateStatus = "Fehler: ${it.message}" },
+                            )
+                            updateChecking = false
+                        }
+                    },
+                    enabled = !updateChecking && tokenInput.isNotBlank(),
+                ) { Text("Prüfen & speichern") }
+                if (updateChecking) LinearProgressIndicator(Modifier.fillMaxWidth())
+                pendingRelease?.let { rel ->
+                    Button(
+                        onClick = {
+                            val asset = rel.assets.firstOrNull { it.name.endsWith(".apk") }
+                            if (asset == null) {
+                                updateStatus = "Keine APK im Release"
+                                return@Button
+                            }
+                            downloadProgress = 0
+                            scope.launch {
+                                val dir = java.io.File(context.cacheDir, "updates").apply { mkdirs() }
+                                val target = java.io.File(dir, "update.apk")
+                                GitHubApi.download(asset.browser_download_url, target) { p ->
+                                    downloadProgress = p
+                                }.fold(
+                                    onSuccess = { file ->
+                                        downloadProgress = null
+                                        updateStatus = "Download fertig — Installer wird geöffnet"
+                                        Updater.installApk(context, file)
+                                    },
+                                    onFailure = {
+                                        downloadProgress = null
+                                        updateStatus = "Download-Fehler: ${it.message}"
+                                    },
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("⬇️ ${rel.tag_name} laden & installieren") }
+                }
+                downloadProgress?.let { p ->
+                    LinearProgressIndicator(progress = { p / 100f }, modifier = Modifier.fillMaxWidth())
+                    Text("$p %", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                }
+                updateStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Über", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("LocalFoodInventory 1.0.0", style = MaterialTheme.typography.bodyMedium)
+                Text("LocalFoodInventory ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "Vorrats-Tracker für zuhause: Kühlschrank & Lager, Barcode-Scan (OpenFoodFacts) " +
                         "und KI-Fotoanalyse über ein lokales LLM.",
