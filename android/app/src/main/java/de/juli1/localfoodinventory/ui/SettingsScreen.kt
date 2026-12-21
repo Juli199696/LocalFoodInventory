@@ -115,7 +115,8 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context) {
                 )
                 Text(
                     "Die App prüft GitHub-Releases und installiert neue Versionen direkt. " +
-                        "Für das private Repo wird ein GitHub-Token (fine-grained, Lesezugriff aufs Repo) benötigt — er bleibt lokal auf dem Gerät.",
+                        "Das Repo ist public — ein Token ist nicht nötig. (Falls du es jemals wieder privat machst: " +
+                        "hier ein fine-grained-Token eintragen, er bleibt lokal auf dem Gerät.)",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray,
                 )
@@ -149,7 +150,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context) {
                             updateChecking = false
                         }
                     },
-                    enabled = !updateChecking && tokenInput.isNotBlank(),
+                    enabled = !updateChecking,
                 ) { Text("Prüfen & speichern") }
                 if (updateChecking) LinearProgressIndicator(Modifier.fillMaxWidth())
                 pendingRelease?.let { rel ->

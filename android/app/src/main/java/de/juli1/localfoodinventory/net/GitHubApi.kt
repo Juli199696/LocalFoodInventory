@@ -2,6 +2,7 @@ package de.juli1.localfoodinventory.net
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -23,6 +24,8 @@ object GitHubApi {
     data class Release(
         val tag_name: String = "",
         val assets: List<Asset> = emptyList(),
+        val draft: Boolean = false,
+        val prerelease: Boolean = false,
     )
 
     private val client = OkHttpClient.Builder()
@@ -30,17 +33,19 @@ object GitHubApi {
         .readTimeout(300, TimeUnit.SECONDS)
         .build()
 
+    /** Neuestes veröffentlichtes Release (Repo ist public, Token optional). */
     suspend fun latestRelease(token: String): Result<Release> = withContext(Dispatchers.IO) {
         runCatching {
             val req = Request.Builder()
-                .url("https://api.github.com/repos/$REPO/releases/latest")
-                .header("Authorization", "Bearer $token")
+                .url("https://api.github.com/repos/$REPO/releases?per_page=10")
+                .apply { if (token.isNotBlank()) header("Authorization", "Bearer $token") }
                 .header("Accept", "application/vnd.github+json")
                 .build()
             client.newCall(req).execute().use { resp ->
                 val body = resp.body?.string() ?: ""
                 if (!resp.isSuccessful) error("HTTP ${resp.code} – Token prüfen")
-                Api.json.decodeFromString(Release.serializer(), body)
+                val list = Api.json.decodeFromString(ListSerializer(Release.serializer()), body)
+                list.firstOrNull { !it.draft && !it.prerelease } ?: error("Kein veröffentlichtes Release")
             }
         }
     }
