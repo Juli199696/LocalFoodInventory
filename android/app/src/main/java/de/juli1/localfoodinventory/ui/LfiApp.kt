@@ -1,17 +1,31 @@
 package de.juli1.localfoodinventory.ui
 
-import android.content.Context
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,45 +33,87 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import de.juli1.localfoodinventory.data.Repo
 
-private enum class Tab(val label: String, val icon: ImageVector) {
+private enum class Tab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    OVERVIEW("Übersicht", Icons.Filled.Dashboard),
     FRIDGE("Kühlschrank", Icons.Filled.AcUnit),
     PANTRY("Lager", Icons.Filled.Inventory2),
     SCAN("Scan", Icons.Filled.PhotoCamera),
     SETTINGS("Mehr", Icons.Filled.Settings),
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
-fun LfiApp(context: Context) {
+fun LfiApp(activity: ComponentActivity) {
     LfiTheme {
-        val tab = remember { mutableStateOf(Tab.FRIDGE) }
+        val windowSize = calculateWindowSizeClass(activity)
+        val wide = windowSize.widthSizeClass != WindowWidthSizeClass.Compact
+        val tab = remember { mutableStateOf(Tab.OVERVIEW) }
         LaunchedEffect(Unit) {
-            Repo.loadServerUrl(context)
+            Repo.loadServerUrl(activity)
             runCatching { Repo.refreshFoods() }
             runCatching { Repo.refreshItems() }
         }
-        Scaffold(
-            bottomBar = {
-                NavigationBar {
-                    Tab.entries.forEach { t ->
-                        NavigationBarItem(
-                            selected = tab.value == t,
-                            onClick = { tab.value = t },
-                            icon = { Icon(t.icon, contentDescription = t.label) },
-                            label = { Text(t.label) },
-                        )
-                    }
-                }
-            },
-        ) { padding ->
+
+        val content: @Composable (Modifier) -> Unit = { modifier ->
             when (tab.value) {
-                Tab.FRIDGE -> InventoryScreen("fridge", Modifier.padding(padding), context)
-                Tab.PANTRY -> InventoryScreen("pantry", Modifier.padding(padding), context)
-                Tab.SCAN -> ScanScreen(Modifier.padding(padding))
-                Tab.SETTINGS -> SettingsScreen(Modifier.padding(padding), context)
+                Tab.OVERVIEW -> OverviewScreen(modifier)
+                Tab.FRIDGE -> InventoryScreen("fridge", modifier, activity)
+                Tab.PANTRY -> InventoryScreen("pantry", modifier, activity)
+                Tab.SCAN -> ScanScreen(modifier)
+                Tab.SETTINGS -> SettingsScreen(modifier, activity)
             }
+        }
+
+        if (!wide) {
+            // Smartphone: untere NavigationBar
+            Scaffold(
+                bottomBar = {
+                    NavigationBar {
+                        Tab.entries.forEach { t ->
+                            NavigationBarItem(
+                                selected = tab.value == t,
+                                onClick = { tab.value = t },
+                                icon = { Icon(t.icon, contentDescription = t.label) },
+                                label = { Text(t.label) },
+                            )
+                        }
+                    }
+                },
+            ) { padding -> content(Modifier.padding(padding)) }
+        } else {
+            // Tablet: NavigationRail links + TopAppBar
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                "LocalFoodInventory",
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                        },
+                    )
+                },
+                content = { padding ->
+                    Row(Modifier.padding(padding)) {
+                        NavigationRail {
+                            Tab.entries.forEach { t ->
+                                NavigationRailItem(
+                                    selected = tab.value == t,
+                                    onClick = { tab.value = t },
+                                    icon = { Icon(t.icon, contentDescription = t.label) },
+                                    label = { Text(t.label) },
+                                )
+                            }
+                        }
+                        content(Modifier.fillMaxHeight())
+                    }
+                },
+            )
         }
     }
 }

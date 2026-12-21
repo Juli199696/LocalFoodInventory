@@ -1,8 +1,10 @@
 package de.juli1.localfoodinventory.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -28,10 +30,22 @@ private val LfiColors = lightColorScheme(
     error = StatusExpired,
 )
 
+private val LfiDarkColors = darkColorScheme(
+    primary = Color(0xFF7FD9B8),
+    onPrimary = Color(0xFF00382A),
+    primaryContainer = Color(0xFF0E5A44),
+    onPrimaryContainer = Color(0xFFC9F2E4),
+    secondary = Color(0xFF9ECAEC),
+    tertiary = Color(0xFFFFB77C),
+    background = Color(0xFF101413),
+    surface = Color(0xFF101413),
+    error = Color(0xFFFFB4AB),
+)
+
 @Composable
 fun LfiTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = LfiColors,
+        colorScheme = if (isSystemInDarkTheme()) LfiDarkColors else LfiColors,
         shapes = Shapes(
             small = RoundedCornerShape(10.dp),
             medium = RoundedCornerShape(16.dp),

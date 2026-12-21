@@ -4,7 +4,6 @@ package de.juli1.localfoodinventory.ui
 
 import android.annotation.SuppressLint
 import android.net.Uri
-import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +35,10 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.filled.FlashlightOff
+import androidx.compose.material.icons.filled.FlashlightOn
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -58,7 +62,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -129,13 +137,16 @@ private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
     var added by remember { mutableStateOf(false) }
     var lastCode by remember { mutableStateOf("") }
     var lastScanAt by remember { mutableStateOf(0L) }
+    var torch by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
 
     fun handleCode(code: String) {
         val now = System.currentTimeMillis()
         if (code == lastCode && now - lastScanAt < 5000) return
         lastCode = code
         lastScanAt = now
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         busy = true
         error = null
         added = false
@@ -154,7 +165,23 @@ private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
         val p = product
         if (p == null) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                CameraBox(barcodeEnabled = !busy, onBarcode = ::handleCode, modifier = Modifier.fillMaxSize())
+                CameraBox(
+                    barcodeEnabled = !busy,
+                    onBarcode = ::handleCode,
+                    torch = torch,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (!busy) ViewfinderOverlay(Modifier.fillMaxSize())
+                IconButton(
+                    onClick = { torch = !torch },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White),
+                ) {
+                    Icon(
+                        if (torch) Icons.Filled.FlashlightOff else Icons.Filled.FlashlightOn,
+                        contentDescription = "Taschenlampe",
+                    )
+                }
                 Text(
                     "Barcode ins Rahmen halten",
                     color = Color.White,
@@ -464,15 +491,51 @@ private object CameraCapture {
 }
 
 @Composable
+private fun ViewfinderOverlay(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val fw = 300.dp.toPx()
+        val fh = 180.dp.toPx()
+        val left = (size.width - fw) / 2
+        val top = (size.height - fh) / 2 - 30.dp.toPx()
+        val dim = Color.Black.copy(alpha = 0.45f)
+        drawRect(dim, topLeft = Offset.Zero, size = Size(size.width, top))
+        drawRect(dim, topLeft = Offset(0f, top + fh), size = Size(size.width, size.height - top - fh))
+        drawRect(dim, topLeft = Offset(0f, top), size = Size(left, fh))
+        drawRect(dim, topLeft = Offset(left + fw, top), size = Size(size.width - left - fw, fh))
+        // Eck-Klammern
+        val len = 30.dp.toPx()
+        val stroke = 5.dp.toPx()
+        val c = Color.White
+        val tl = Offset(left, top)
+        val tr = Offset(left + fw - len, top)
+        val bl = Offset(left, top + fh - stroke)
+        val br = Offset(left + fw - len, top + fh - stroke)
+        drawRect(c, topLeft = tl, size = Size(len, stroke))
+        drawRect(c, topLeft = tl, size = Size(stroke, len))
+        drawRect(c, topLeft = tr, size = Size(len, stroke))
+        drawRect(c, topLeft = Offset(left + fw - stroke, top), size = Size(stroke, len))
+        drawRect(c, topLeft = bl, size = Size(len, stroke))
+        drawRect(c, topLeft = Offset(left, top + fh - len), size = Size(stroke, len))
+        drawRect(c, topLeft = br, size = Size(len, stroke))
+        drawRect(c, topLeft = Offset(left + fw - stroke, top + fh - len), size = Size(stroke, len))
+    }
+}
+
+@Composable
 private fun CameraBox(
     barcodeEnabled: Boolean,
     onBarcode: (String) -> Unit,
+    torch: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnBarcode by rememberUpdatedState(onBarcode)
     val currentBarcodeEnabled by rememberUpdatedState(barcodeEnabled)
+    val cameraRef = remember { arrayOfNulls<androidx.camera.core.Camera>(1) }
+    LaunchedEffect(torch) {
+        runCatching { cameraRef[0]?.cameraControl?.enableTorch(torch) }
+    }
     val executor = remember { Executors.newSingleThreadExecutor() }
     val scanner = remember {
         BarcodeScanning.getClient(
@@ -497,7 +560,7 @@ private fun CameraBox(
                         it.setSurfaceProvider(previewView.surfaceProvider)
                     }
                     val analysis = ImageAnalysis.Builder()
-                        .setTargetResolution(Size(1280, 720))
+                        .setTargetResolution(android.util.Size(1280, 720))
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build()
                     analysis.setAnalyzer(executor) { proxy: ImageProxy ->
@@ -525,7 +588,9 @@ private fun CameraBox(
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                         .build()
                     provider.unbindAll()
-                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, capture)
+                    cameraRef[0] = provider.bindToLifecycle(
+                        lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, capture,
+                    )
                     CameraCapture.active = { file, done ->
                         val out = ImageCapture.OutputFileOptions.Builder(file).build()
                         capture.takePicture(
