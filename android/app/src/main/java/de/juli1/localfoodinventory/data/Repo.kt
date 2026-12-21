@@ -132,6 +132,14 @@ object Repo {
         Api.get("/api/health").contains("\"ok\":true")
     }
 
+    suspend fun getRecipes(): RecipeResult = api {
+        Api.json.decodeFromString(Api.get("/api/recipes"))
+    }
+
+    suspend fun getWeeklyPlan(): WeekPlan = api {
+        Api.json.decodeFromString(Api.get("/api/weekly_plan"))
+    }
+
     /** Foto-URL eines Katalogartikels (oder leer, wenn noch keines gecacht ist). */
     fun foodPhotoUrl(foodId: String?): String {
         if (foodId == null) return ""

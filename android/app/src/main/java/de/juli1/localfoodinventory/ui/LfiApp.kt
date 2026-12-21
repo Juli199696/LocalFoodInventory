@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +44,7 @@ private enum class Tab(val label: String, val icon: androidx.compose.ui.graphics
     FRIDGE("Kühlschrank", Icons.Filled.AcUnit),
     PANTRY("Lager", Icons.Filled.Inventory2),
     SHOPPING("Einkauf", Icons.Filled.ShoppingCart),
+    REZEPTE("Rezepte", Icons.Filled.RestaurantMenu),
     SCAN("Scan", Icons.Filled.PhotoCamera),
     SETTINGS("Mehr", Icons.Filled.Settings),
 }
@@ -56,9 +58,13 @@ fun LfiApp(activity: ComponentActivity) {
         val tab = remember { mutableStateOf(Tab.OVERVIEW) }
         LaunchedEffect(Unit) {
             Repo.loadServerUrl(activity)
-            runCatching { Repo.refreshFoods() }
-            runCatching { Repo.refreshItems() }
-            runCatching { Repo.refreshShopping() }
+            // Erneut laden, bis es geklappt hat + regelmäßige Aktualisierung
+            while (true) {
+                runCatching { Repo.refreshFoods() }
+                runCatching { Repo.refreshItems() }
+                runCatching { Repo.refreshShopping() }
+                kotlinx.coroutines.delay(30_000)
+            }
         }
 
         val content: @Composable (Modifier) -> Unit = { modifier ->
@@ -67,6 +73,7 @@ fun LfiApp(activity: ComponentActivity) {
                 Tab.FRIDGE -> InventoryScreen("fridge", modifier, activity)
                 Tab.PANTRY -> InventoryScreen("pantry", modifier, activity)
                 Tab.SHOPPING -> ShoppingScreen(modifier)
+                Tab.REZEPTE -> RecipesScreen(modifier)
                 Tab.SCAN -> ScanScreen(modifier)
                 Tab.SETTINGS -> SettingsScreen(modifier, activity)
             }

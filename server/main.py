@@ -535,6 +535,94 @@ async def scan_image(file: UploadFile = File(...), location: str = Query("", des
     }
 
 
+# ---------- KI-Rezepte & Wochenplan ----------
+RECIPE_PROMPT = """Du bist ein kreativer Küchenassistent. Ein Haushalt hat folgenden Vorrat:
+{items}
+Schlage genau 4 Gerichte vor, die mit diesem Vorrat (plus Grundzutaten wie Salz, Pfeffer, Öl, Wasser, Gewürzen) nachkochenbar sind. Variiere die Küche (z.B. Suppe, Pasta, Ofen-/Pfannengericht, Brot/Backen).
+Antworte NUR mit validem JSON in genau dieser Form, ohne weiteren Text:
+{{"rezepte": [{{"name": "...", "beschreibung": "ein Satz", "zeit_minuten": 30, "portionen": 2, "zutaten": ["..."]}}]}}"""
+
+WEEK_PROMPT = """Du bist ein Essensplaner. Ein Haushalt hat folgenden Vorrat:
+{items}
+Erstelle einen Wochenplan für Montag bis Sonntag mit je einem realistischen Hauptgericht, bevorzugt mit den vorhandenen Zutaten.
+Antworte NUR mit validem JSON in genau dieser Form, ohne weiteren Text:
+{{"plan": [{{"tag": "Montag", "gericht": "...", "kurz": "ein Satz", "zutaten": ["..."]}}]}}"""
+
+
+def _stock_summary() -> str:
+    with _db_lock, db() as conn:
+        rows = conn.execute(
+            "SELECT name, quantity, unit, location FROM items ORDER BY location, name"
+        ).fetchall()
+    if not rows:
+        return ""
+    return "; ".join(
+        f"{r['name']} ({r['quantity']:g} {r['unit']}, {'Kuehlschrank' if r['location'] == 'fridge' else 'Lager'})"
+        for r in rows
+    )
+
+
+def _ingredient_in_stock(zut: str) -> bool:
+    z = re.sub(r"[^a-zäöüß ]", "", zut.lower()).strip()
+    if not z:
+        return True
+    with _db_lock, db() as conn:
+        names = [r["name"].lower() for r in conn.execute("SELECT name FROM items").fetchall()]
+    return any(len(n) >= 4 and (n in z or z in n) for n in names)
+
+
+async def _llm_json(prompt: str) -> dict:
+    payload = {
+        "model": STRATA_MODEL,
+        "max_tokens": 3000,
+        "messages": [{"role": "user", "content": [{"type": "text", "text": prompt}]}],
+    }
+    last_err = "unbekannt"
+    for _ in range(3):  # lokales LLM ist manchmal unzuverlässig -> bis zu 3 Versuche
+        try:
+            async with httpx.AsyncClient(timeout=STRATA_TIMEOUT) as client:
+                r = await client.post(f"{STRATA_URL}/chat/completions", json=payload)
+                r.raise_for_status()
+                text = r.json()["choices"][0]["message"]["content"]
+        except httpx.HTTPError as e:
+            last_err = str(e)
+            continue
+        m = re.search(r"\{.*\}", text, re.S)
+        if not m:
+            last_err = "Antwort enthielt kein JSON"
+            continue
+        try:
+            return json.loads(m.group(0))
+        except json.JSONDecodeError as e:
+            last_err = f"JSON ungültig: {e}"
+    raise HTTPException(502, f"LLM nach 3 Versuchen nicht nutzbar: {last_err}")
+
+
+@app.get("/api/recipes")
+async def recipes():
+    stock = _stock_summary()
+    if not stock:
+        raise HTTPException(400, "Kein Vorrat vorhanden – lege zuerst Artikel an.")
+    result = await _llm_json(RECIPE_PROMPT.format(items=stock))
+    for rec in result.get("rezepte", []):
+        fehlend = [z for z in rec.get("zutaten", []) if not _ingredient_in_stock(z)]
+        rec["fehlend"] = fehlend
+        rec["vorhanden"] = len(rec.get("zutaten", [])) - len(fehlend)
+    return result
+
+
+@app.get("/api/weekly_plan")
+async def weekly_plan():
+    stock = _stock_summary()
+    if not stock:
+        raise HTTPException(400, "Kein Vorrat vorhanden – lege zuerst Artikel an.")
+    result = await _llm_json(WEEK_PROMPT.format(items=stock))
+    plan = [p for p in result.get("plan", []) if str(p.get("gericht", "")).strip()][:7]
+    for tag in plan:
+        tag["fehlend"] = [z for z in tag.get("zutaten", []) if not _ingredient_in_stock(z)]
+    return {"plan": plan}
+
+
 if __name__ == "__main__":
     import uvicorn
 

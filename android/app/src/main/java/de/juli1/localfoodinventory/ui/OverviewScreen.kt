@@ -2,6 +2,8 @@ package de.juli1.localfoodinventory.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +36,7 @@ import de.juli1.localfoodinventory.data.Repo
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OverviewScreen(modifier: Modifier = Modifier) {
     val items by Repo.items.collectAsState()
@@ -87,6 +90,36 @@ fun OverviewScreen(modifier: Modifier = Modifier) {
                             "Alles im grünen Bereich — nichts läuft bald ab.",
                             style = MaterialTheme.typography.bodyLarge,
                         )
+                    }
+                }
+            }
+        }
+        if (items.isNotEmpty()) {
+            item { SectionHeader("📦 Alle Artikel (${items.size})") }
+            item {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items.sortedBy { it.name.lowercase() }.forEach { it ->
+                        Card(
+                            Modifier.clickable { actionItem = it },
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            ),
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(it.emoji, fontSize = 16.sp)
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    "${it.name} · ${it.quantity.toInt()} ${it.unit}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -63,6 +63,32 @@ data class ShoppingInReq(
 )
 
 @Serializable
+data class Recipe(
+    val name: String,
+    val beschreibung: String = "",
+    @SerialName("zeit_minuten") val zeitMinuten: Int = 0,
+    val portionen: Int = 0,
+    val zutaten: List<String> = emptyList(),
+    val vorhanden: Int = 0,
+    val fehlend: List<String> = emptyList(),
+)
+
+@Serializable
+data class RecipeResult(val rezepte: List<Recipe> = emptyList())
+
+@Serializable
+data class DayPlan(
+    val tag: String = "",
+    val gericht: String = "",
+    val kurz: String = "",
+    val zutaten: List<String> = emptyList(),
+    val fehlend: List<String> = emptyList(),
+)
+
+@Serializable
+data class WeekPlan(val plan: List<DayPlan> = emptyList())
+
+@Serializable
 data class ScanItem(
     val name: String,
     val menge: String = "",
