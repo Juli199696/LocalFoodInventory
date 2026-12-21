@@ -1,0 +1,114 @@
+package de.juli1.localfoodinventory.data
+
+import android.content.Context
+import de.juli1.localfoodinventory.net.Api
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+
+/** Zentraler Speicher: Server-URL, Lebensmittel-Katalog und Inventar. */
+object Repo {
+    private const val PREFS = "lfi"
+    private const val KEY_URL = "server_url"
+    const val DEFAULT_URL = "http://192.168.240.1:8095"
+
+    private val _serverUrl = MutableStateFlow(DEFAULT_URL)
+    val serverUrl = _serverUrl.asStateFlow()
+
+    private val _foods = MutableStateFlow<List<Food>>(emptyList())
+    val foods = _foods.asStateFlow()
+
+    private val _items = MutableStateFlow<List<Item>>(emptyList())
+    val items = _items.asStateFlow()
+
+    private val _loading = MutableStateFlow(false)
+    val loading = _loading.asStateFlow()
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error = _error.asStateFlow()
+
+    fun loadServerUrl(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val url = prefs.getString(KEY_URL, DEFAULT_URL) ?: DEFAULT_URL
+        _serverUrl.value = url
+        Api.baseUrl = url
+    }
+
+    fun saveServerUrl(context: Context, url: String) {
+        val clean = url.trim().ifEmpty { DEFAULT_URL }
+        _serverUrl.value = clean
+        Api.baseUrl = clean
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(KEY_URL, clean).apply()
+    }
+
+    private suspend fun <T> api(block: suspend () -> T): T {
+        _loading.value = true
+        _error.value = null
+        try {
+            return withContext(Dispatchers.IO) { block() }
+        } catch (e: Exception) {
+            _error.value = e.message ?: "Fehler"
+            throw e
+        } finally {
+            _loading.value = false
+        }
+    }
+
+    suspend fun refreshFoods() {
+        api {
+            val body = Api.get("/api/foods")
+            val list = Api.json.decodeFromString<List<Food>>(body)
+            _foods.value = list
+        }
+    }
+
+    suspend fun refreshItems() {
+        api {
+            val body = Api.get("/api/items")
+            _items.value = Api.json.decodeFromString<List<Item>>(body)
+        }
+    }
+
+    suspend fun addItem(item: Item): Item = api {
+        val payload = Api.json.encodeToString(Item.serializer(), item)
+        val body = Api.post("/api/items", payload)
+        val created = Api.json.decodeFromString<Item>(body)
+        refreshItems()
+        created
+    }
+
+    suspend fun updateItem(item: Item) = api {
+        val payload = Api.json.encodeToString(Item.serializer(), item)
+        Api.patch("/api/items/${item.id}", payload)
+        refreshItems()
+    }
+
+    suspend fun deleteItem(id: Int) = api {
+        Api.delete("/api/items/$id")
+        refreshItems()
+    }
+
+    suspend fun lookupBarcode(code: String): BarcodeProduct = api {
+        val body = Api.get("/api/barcode/$code")
+        Api.json.decodeFromString(body)
+    }
+
+    suspend fun scanPhoto(file: java.io.File, location: String = ""): ScanResult = api {
+        val path = if (location.isBlank()) "/api/scan" else "/api/scan?location=$location"
+        val body = Api.postMultipart(path, file)
+        Api.json.decodeFromString(body)
+    }
+
+    suspend fun health(): Boolean = api {
+        Api.get("/api/health").contains("\"ok\":true")
+    }
+
+    /** Foto-URL eines Katalogartikels (oder leer, wenn noch keines gecacht ist). */
+    fun foodPhotoUrl(foodId: String?): String {
+        if (foodId == null) return ""
+        val food = _foods.value.firstOrNull { it.id == foodId } ?: return ""
+        return if (food.photo.isNotBlank()) Api.absolute(food.photo) else ""
+    }
+}

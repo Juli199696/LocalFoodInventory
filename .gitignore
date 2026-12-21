@@ -1,0 +1,18 @@
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.keystore
+
+# Server
+server/.venv/
+server/__pycache__/
+server/.local-data/
+__pycache__/
+
+# IDE
+.idea/
+*.iml
+.DS_Store

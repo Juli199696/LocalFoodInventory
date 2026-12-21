@@ -1,0 +1,1845 @@
+{
+ "_comment": "Typische Lebensmittel deutscher Haushalte. location: fridge|pantry, shelf_life_days: typische Haltbarkeit ab Kauf, emoji: Fallback-Grafik, off_query: Suchbegriff für OpenFoodFacts-Foto/Zuordnung.",
+ "foods": [
+  {
+   "id": "milch",
+   "name": "Milch",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "l",
+   "shelf_life_days": 7,
+   "emoji": "🥛",
+   "off_query": "H-Milch"
+  },
+  {
+   "id": "h_milch",
+   "name": "H-Milch",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "l",
+   "shelf_life_days": 14,
+   "emoji": "🥛",
+   "off_query": "H-Milch"
+  },
+  {
+   "id": "buttermilch",
+   "name": "Buttermilch",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "l",
+   "shelf_life_days": 7,
+   "emoji": "🥛",
+   "off_query": "Buttermilch"
+  },
+  {
+   "id": "sahne",
+   "name": "Sahne",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "ml",
+   "shelf_life_days": 10,
+   "emoji": "🥛",
+   "off_query": "Rahm Sahne"
+  },
+  {
+   "id": "joghurt",
+   "name": "Joghurt",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "Becher",
+   "shelf_life_days": 14,
+   "emoji": "🍶",
+   "off_query": "Joghurt"
+  },
+  {
+   "id": "griechischer_joghurt",
+   "name": "Griechischer Joghurt",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "Becher",
+   "shelf_life_days": 14,
+   "emoji": "🍶",
+   "off_query": "Griechischer Joghurt"
+  },
+  {
+   "id": "quark",
+   "name": "Quark",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "Becher",
+   "shelf_life_days": 10,
+   "emoji": "🍶",
+   "off_query": "Quark"
+  },
+  {
+   "id": "frischkaese",
+   "name": "Frischkäse",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 21,
+   "emoji": "🧀",
+   "off_query": "Frischkäse"
+  },
+  {
+   "id": "feta",
+   "name": "Feta",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 21,
+   "emoji": "🧀",
+   "off_query": "Feta"
+  },
+  {
+   "id": "mozzarella",
+   "name": "Mozzarella",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "Kugel",
+   "shelf_life_days": 14,
+   "emoji": "🧀",
+   "off_query": "Mozzarella"
+  },
+  {
+   "id": "gouda",
+   "name": "Gouda",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 30,
+   "emoji": "🧀",
+   "off_query": "Gouda"
+  },
+  {
+   "id": "emmentaler",
+   "name": "Emmentaler",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 30,
+   "emoji": "🧀",
+   "off_query": "Emmentaler"
+  },
+  {
+   "id": "Parmesan",
+   "name": "Parmesan",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 60,
+   "emoji": "🧀",
+   "off_query": "Parmesan"
+  },
+  {
+   "id": "geschnittener_kaese",
+   "name": "Scheibenkäse",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 21,
+   "emoji": "🧀",
+   "off_query": "Schnittkäse"
+  },
+  {
+   "id": "butter",
+   "name": "Butter",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 30,
+   "emoji": "🧈",
+   "off_query": "Butter"
+  },
+  {
+   "id": "margarine",
+   "name": "Margarine",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 60,
+   "emoji": "🧈",
+   "off_query": "Margarine"
+  },
+  {
+   "id": "sahne_braun",
+   "name": "Saucenrahm",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "ml",
+   "shelf_life_days": 10,
+   "emoji": "🥛",
+   "off_query": "Saucenrahm"
+  },
+  {
+   "id": "eier",
+   "name": "Eier",
+   "category": "Eier",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 28,
+   "emoji": "🥚",
+   "off_query": "Hühnereier"
+  },
+  {
+   "id": "eier_10",
+   "name": "Eier (10 Stück)",
+   "category": "Eier",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 28,
+   "emoji": "🥚",
+   "off_query": "Eier 10er"
+  },
+  {
+   "id": "schinken",
+   "name": "Schinken (Aufschnitt)",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 5,
+   "emoji": "🍖",
+   "off_query": "Schinken Aufschnitt"
+  },
+  {
+   "id": "salami",
+   "name": "Salami",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 7,
+   "emoji": "🍖",
+   "off_query": "Salami"
+  },
+  {
+   "id": "wuerstchen",
+   "name": "Wiener/Würstchen",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 7,
+   "emoji": "🌭",
+   "off_query": "Wiener Würstchen"
+  },
+  {
+   "id": "speck",
+   "name": "Speck",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 10,
+   "emoji": "🥓",
+   "off_query": "Speck"
+  },
+  {
+   "id": "raeucherlachs",
+   "name": "Räucherlachs",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 5,
+   "emoji": "🐟",
+   "off_query": "Räucherlachs"
+  },
+  {
+   "id": "Aufschnitt_pute",
+   "name": "Putenbrust Aufschnitt",
+   "category": "Käse & Wurst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 5,
+   "emoji": "🍗",
+   "off_query": "Putenbrust Aufschnitt"
+  },
+  {
+   "id": "tomaten",
+   "name": "Tomaten",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 7,
+   "emoji": "🍅",
+   "off_query": "Tomaten"
+  },
+  {
+   "id": "cherry_tomaten",
+   "name": "Cherrytomaten",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 7,
+   "emoji": "🍅",
+   "off_query": "Cherrytomaten"
+  },
+  {
+   "id": "salat",
+   "name": "Salat",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Kopf",
+   "shelf_life_days": 7,
+   "emoji": "🥬",
+   "off_query": "Salat Eisbergsalat"
+  },
+  {
+   "id": "eissalat",
+   "name": "Eisbergsalat",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Kopf",
+   "shelf_life_days": 10,
+   "emoji": "🥬",
+   "off_query": "Eisbergsalat"
+  },
+  {
+   "id": "feldsalat",
+   "name": "Feldsalat",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Beutel",
+   "shelf_life_days": 5,
+   "emoji": "🥬",
+   "off_query": "Feldsalat"
+  },
+  {
+   "id": "rucola",
+   "name": "Rucola",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Beutel",
+   "shelf_life_days": 4,
+   "emoji": "🥬",
+   "off_query": "Rucola"
+  },
+  {
+   "id": "gurke",
+   "name": "Gurke",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 7,
+   "emoji": "🥒",
+   "off_query": "Gurke"
+  },
+  {
+   "id": "paprika",
+   "name": "Paprika",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 10,
+   "emoji": "🫑",
+   "off_query": "Paprika"
+  },
+  {
+   "id": "zwiebel",
+   "name": "Zwiebeln",
+   "category": "Obst & Gemüse",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 30,
+   "emoji": "🧅",
+   "off_query": "Zwiebeln"
+  },
+  {
+   "id": "knoblauch",
+   "name": "Knoblauch",
+   "category": "Obst & Gemüse",
+   "location": "pantry",
+   "unit": "Zehe",
+   "shelf_life_days": 60,
+   "emoji": "🧄",
+   "off_query": "Knoblauch"
+  },
+  {
+   "id": "karotten",
+   "name": "Karotten",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 14,
+   "emoji": "🥕",
+   "off_query": "Karotten"
+  },
+  {
+   "id": "kartoffeln",
+   "name": "Kartoffeln",
+   "category": "Obst & Gemüse",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 21,
+   "emoji": "🥔",
+   "off_query": "Kartoffeln"
+  },
+  {
+   "id": "brokkoli",
+   "name": "Brokkoli",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 7,
+   "emoji": "🥦",
+   "off_query": "Brokkoli"
+  },
+  {
+   "id": "blumenkohl",
+   "name": "Blumenkohl",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 7,
+   "emoji": "🥦",
+   "off_query": "Blumenkohl"
+  },
+  {
+   "id": "schwammerl",
+   "name": "Champignons",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 5,
+   "emoji": "🍄",
+   "off_query": "Champignons"
+  },
+  {
+   "id": "zucchini",
+   "name": "Zucchini",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 7,
+   "emoji": "🥒",
+   "off_query": "Zucchini"
+  },
+  {
+   "id": "aubergine",
+   "name": "Aubergine",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 7,
+   "emoji": "🍆",
+   "off_query": "Aubergine"
+  },
+  {
+   "id": "kraut",
+   "name": "Weißkohl",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "kg",
+   "shelf_life_days": 21,
+   "emoji": "🥬",
+   "off_query": "Weißkohl"
+  },
+  {
+   "id": "gueterkohl",
+   "name": "Rotkohl",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "kg",
+   "shelf_life_days": 21,
+   "emoji": "🥬",
+   "off_query": "Rotkohl"
+  },
+  {
+   "id": "ingwer",
+   "name": "Ingwer",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 21,
+   "emoji": "🫚",
+   "off_query": "Ingwer"
+  },
+  {
+   "id": "sueskartoffeln",
+   "name": "Süßkartoffeln",
+   "category": "Obst & Gemüse",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 21,
+   "emoji": "🍠",
+   "off_query": "Süßkartoffeln"
+  },
+  {
+   "id": "kräuter_dill",
+   "name": "Dill (frisch)",
+   "category": "Kräuter",
+   "location": "fridge",
+   "unit": "Bund",
+   "shelf_life_days": 5,
+   "emoji": "🌿",
+   "off_query": "Dill"
+  },
+  {
+   "id": "kräuter_petersilie",
+   "name": "Petersilie",
+   "category": "Kräuter",
+   "location": "fridge",
+   "unit": "Bund",
+   "shelf_life_days": 7,
+   "emoji": "🌿",
+   "off_query": "Petersilie"
+  },
+  {
+   "id": "kräuter_basilikum",
+   "name": "Basilikum (frisch)",
+   "category": "Kräuter",
+   "location": "fridge",
+   "unit": "Topf",
+   "shelf_life_days": 5,
+   "emoji": "🌿",
+   "off_query": "Basilikum"
+  },
+  {
+   "id": "apfel",
+   "name": "Äpfel",
+   "category": "Obst",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 14,
+   "emoji": "🍎",
+   "off_query": "Äpfel"
+  },
+  {
+   "id": "banane",
+   "name": "Bananen",
+   "category": "Obst",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 5,
+   "emoji": "🍌",
+   "off_query": "Bananen"
+  },
+  {
+   "id": "orangen",
+   "name": "Orangen",
+   "category": "Obst",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 10,
+   "emoji": "🍊",
+   "off_query": "Orangen"
+  },
+  {
+   "id": "zitronen",
+   "name": "Zitronen",
+   "category": "Obst",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 21,
+   "emoji": "🍋",
+   "off_query": "Zitronen"
+  },
+  {
+   "id": "birnen",
+   "name": "Birnen",
+   "category": "Obst",
+   "location": "fridge",
+   "unit": "Stück",
+   "shelf_life_days": 7,
+   "emoji": "🍐",
+   "off_query": "Birnen"
+  },
+  {
+   "id": "trauben",
+   "name": "Trauben",
+   "category": "Obst",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 7,
+   "emoji": "🍇",
+   "off_query": "Trauben"
+  },
+  {
+   "id": "himbeeren",
+   "name": "Himbeeren",
+   "category": "Obst",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 3,
+   "emoji": "🫐",
+   "off_query": "Himbeeren"
+  },
+  {
+   "id": "blau_beeren",
+   "name": "Blaubeeren",
+   "category": "Obst",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 7,
+   "emoji": "🫐",
+   "off_query": "Blaubeeren"
+  },
+  {
+   "id": "weingurken",
+   "name": "Snackgurken",
+   "category": "Obst & Gemüse",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 10,
+   "emoji": "🥒",
+   "off_query": "Snackgurken"
+  },
+  {
+   "id": "frische_nudeln",
+   "name": "Frische Nudeln",
+   "category": "Beilagen & Teigwaren",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 5,
+   "emoji": "🍝",
+   "off_query": "Frische Nudeln"
+  },
+  {
+   "id": "tortillas",
+   "name": "Tortillas",
+   "category": "Backwaren",
+   "location": "fridge",
+   "unit": "Packung",
+   "shelf_life_days": 10,
+   "emoji": "🫓",
+   "off_query": "Tortillas Wraps"
+  },
+  {
+   "id": "broten",
+   "name": "Brot",
+   "category": "Backwaren",
+   "location": "pantry",
+   "unit": "Scheibe",
+   "shelf_life_days": 3,
+   "emoji": "🍞",
+   "off_query": "Toastbrot"
+  },
+  {
+   "id": "toastbrot",
+   "name": "Toastbrot",
+   "category": "Backwaren",
+   "location": "pantry",
+   "unit": "Packung",
+   "shelf_life_days": 7,
+   "emoji": "🍞",
+   "off_query": "Toastbrot"
+  },
+  {
+   "id": "baguette",
+   "name": "Baguette",
+   "category": "Backwaren",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 2,
+   "emoji": "🥖",
+   "off_query": "Baguette"
+  },
+  {
+   "id": "semmeln",
+   "name": "Brötchen",
+   "category": "Backwaren",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 2,
+   "emoji": "🥖",
+   "off_query": "Brötchen"
+  },
+  {
+   "id": "kleinbrot",
+   "name": "Brötchen-Mix",
+   "category": "Backwaren",
+   "location": "pantry",
+   "unit": "Packung",
+   "shelf_life_days": 5,
+   "emoji": "🥐",
+   "off_query": " Kleingebäck"
+  },
+  {
+   "id": "milchalternative_haider",
+   "name": "Haferdrink",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "l",
+   "shelf_life_days": 7,
+   "emoji": "🌾",
+   "off_query": "Haferdrink"
+  },
+  {
+   "id": "mandeldrink",
+   "name": "Mandeldrink",
+   "category": "Milch & Milchprodukte",
+   "location": "pantry",
+   "unit": "l",
+   "shelf_life_days": 180,
+   "emoji": "🌰",
+   "off_query": "Mandeldrink"
+  },
+  {
+   "id": "sojadrink",
+   "name": "Sojadrink",
+   "category": "Milch & Milchprodukte",
+   "location": "pantry",
+   "unit": "l",
+   "shelf_life_days": 180,
+   "emoji": "🌱",
+   "off_query": "Sojadrink"
+  },
+  {
+   "id": "pudding",
+   "name": "Pudding",
+   "category": "Desserts & Snacks",
+   "location": "fridge",
+   "unit": "Becher",
+   "shelf_life_days": 10,
+   "emoji": "🍮",
+   "off_query": "Pudding"
+  },
+  {
+   "id": "dessert_schoko",
+   "name": "Schokolendessert",
+   "category": "Desserts & Snacks",
+   "location": "fridge",
+   "unit": "Becher",
+   "shelf_life_days": 14,
+   "emoji": "🍫",
+   "off_query": "Schokolindessert"
+  },
+  {
+   "id": "joghurt_vanille",
+   "name": "Vanillejoghurt",
+   "category": "Milch & Milchprodukte",
+   "location": "fridge",
+   "unit": "Becher",
+   "shelf_life_days": 14,
+   "emoji": "🍶",
+   "off_query": "Vanillejoghurt"
+  },
+  {
+   "id": "mayonnaise",
+   "name": "Mayonnaise",
+   "category": "Soßen & Aufstriche",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 90,
+   "emoji": "🫙",
+   "off_query": "Mayonnaise"
+  },
+  {
+   "id": "ketchup",
+   "name": "Ketchup",
+   "category": "Soßen & Aufstriche",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 300,
+   "emoji": "🍅",
+   "off_query": "Ketchup"
+  },
+  {
+   "id": "senf",
+   "name": "Senf",
+   "category": "Soßen & Aufstriche",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 180,
+   "emoji": "🫙",
+   "off_query": "Senf"
+  },
+  {
+   "id": "salsa",
+   "name": "Salsasauce",
+   "category": "Soßen & Aufstriche",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 30,
+   "emoji": "🌶️",
+   "off_query": "Salsa"
+  },
+  {
+   "id": "pesto",
+   "name": "Pesto",
+   "category": "Soßen & Aufstriche",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 60,
+   "emoji": "🌿",
+   "off_query": "Pesto Genovese"
+  },
+  {
+   "id": "sojasauce",
+   "name": "Sojasauce",
+   "category": "Soßen & Aufstriche",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 540,
+   "emoji": "🫙",
+   "off_query": "Sojasauce"
+  },
+  {
+   "id": "bbq_sauce",
+   "name": "BBQ-Sauce",
+   "category": "Soßen & Aufstriche",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 300,
+   "emoji": "🫙",
+   "off_query": "BBQ Sauce"
+  },
+  {
+   "id": "teriyaki",
+   "name": "Teriyaki-Sauce",
+   "category": "Soßen & Aufstriche",
+   "location": "fridge",
+   "unit": "ml",
+   "shelf_life_days": 180,
+   "emoji": "🫙",
+   "off_query": "Teriyaki Sauce"
+  },
+  {
+   "id": "gurken_relish",
+   "name": "Gurkenrelish",
+   "category": "Soßen & Aufstriche",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 90,
+   "emoji": "🥒",
+   "off_query": "Gurkenrelish"
+  },
+  {
+   "id": "aufstrich_schoko",
+   "name": "Schokoladenaufstrich",
+   "category": "Soßen & Aufstriche",
+   "location": "fridge",
+   "unit": "g",
+   "shelf_life_days": 180,
+   "emoji": "🍫",
+   "off_query": "Schokostreusel Aufstrich Nutella"
+  },
+  {
+   "id": "marmelade",
+   "name": "Marmelade",
+   "category": "Frühstück",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🍓",
+   "off_query": "Marmelade"
+  },
+  {
+   "id": "honig",
+   "name": "Honig",
+   "category": "Frühstück",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 1000,
+   "emoji": "🍯",
+   "off_query": "Honig"
+  },
+  {
+   "id": "nutella_aufstrich",
+   "name": "Haselnussaufstrich",
+   "category": "Frühstück",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 300,
+   "emoji": "🌰",
+   "off_query": "Haselnussaufstrich"
+  },
+  {
+   "id": "cornflakes",
+   "name": "Cornflakes",
+   "category": "Frühstück",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 270,
+   "emoji": "🥣",
+   "off_query": "Cornflakes"
+  },
+  {
+   "id": "muesli",
+   "name": "Müsli",
+   "category": "Frühstück",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 270,
+   "emoji": "🥣",
+   "off_query": "Müsli"
+  },
+  {
+   "id": "granola",
+   "name": "Granola",
+   "category": "Frühstück",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 270,
+   "emoji": "🥣",
+   "off_query": "Granola"
+  },
+  {
+   "id": "haferflocken",
+   "name": "Haferflocken",
+   "category": "Frühstück",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🌾",
+   "off_query": "Haferflocken"
+  },
+  {
+   "id": "bircher",
+   "name": "Brezel",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 5,
+   "emoji": "🥨",
+   "off_query": "Brezeln"
+  },
+  {
+   "id": "chips",
+   "name": "Chips",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 120,
+   "emoji": "🍟",
+   "off_query": "Chips"
+  },
+  {
+   "id": "popcorn",
+   "name": "Popcorn",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 270,
+   "emoji": "🍿",
+   "off_query": "Popcorn"
+  },
+  {
+   "id": "nuesse_mischung",
+   "name": "Nussmischung",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 120,
+   "emoji": "🥜",
+   "off_query": "Nussmix"
+  },
+  {
+   "id": "erdnuesse",
+   "name": "Erdnüsse",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 180,
+   "emoji": "🥜",
+   "off_query": "Erdnüsse"
+  },
+  {
+   "id": "getrocknete_früchte",
+   "name": "Trockenfrüchte",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 270,
+   "emoji": "🍇",
+   "off_query": "Trockenfrüchte"
+  },
+  {
+   "id": "schokolade_zartbitter",
+   "name": "Zartbitterschokolade",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 300,
+   "emoji": "🍫",
+   "off_query": "Zartbitterschokolade"
+  },
+  {
+   "id": "schokolade_milch",
+   "name": "Milchschokolade",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 300,
+   "emoji": "🍫",
+   "off_query": "Milchschokolade"
+  },
+  {
+   "id": "kekse",
+   "name": "Butterkekse",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 180,
+   "emoji": "🍪",
+   "off_query": "Butterkekse"
+  },
+  {
+   "id": "obst_kompott",
+   "name": "Obstcompott",
+   "category": "Snacks & Süßes",
+   "location": "pantry",
+   "unit": "Glas",
+   "shelf_life_days": 540,
+   "emoji": "🍑",
+   "off_query": "Obstcompott"
+  },
+  {
+   "id": "mehl",
+   "name": "Mehl (Type 405)",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 300,
+   "emoji": "🌾",
+   "off_query": "Mehl 405"
+  },
+  {
+   "id": "dinkelmehl",
+   "name": "Dinkelmehl",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 270,
+   "emoji": "🌾",
+   "off_query": "Dinkelmehl"
+  },
+  {
+   "id": "zucker",
+   "name": "Zucker",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 1000,
+   "emoji": "🧂",
+   "off_query": "Zucker"
+  },
+  {
+   "id": "brauner_zucker",
+   "name": "Brauner Zucker",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🟤",
+   "off_query": "Brauner Zucker"
+  },
+  {
+   "id": "vanillezucker",
+   "name": "Vanillezucker",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🍦",
+   "off_query": "Vanillezucker"
+  },
+  {
+   "id": "backpulver",
+   "name": "Backpulver",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🥄",
+   "off_query": "Backpulver"
+  },
+  {
+   "id": "natron",
+   "name": "Natron",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🥄",
+   "off_query": "Natron"
+  },
+  {
+   "id": "speisestaerke",
+   "name": "Speisestärke",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🥄",
+   "off_query": "Maisstärke"
+  },
+  {
+   "id": "kakao",
+   "name": "Kakaopulver",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🍫",
+   "off_query": "Kakaopulver"
+  },
+  {
+   "id": "hefe",
+   "name": "Trockenhefe",
+   "category": "Backzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🍞",
+   "off_query": "Trockenhefe"
+  },
+  {
+   "id": "speiseoe_l",
+   "name": "Flüssigspeiseöl",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 365,
+   "emoji": "🫒",
+   "off_query": "Sonnenblumenöl"
+  },
+  {
+   "id": "olivenoel",
+   "name": "Olivenöl",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 540,
+   "emoji": "🫒",
+   "off_query": "Olivenöl"
+  },
+  {
+   "id": "raps_oel",
+   "name": "Rapsöl",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 365,
+   "emoji": "🫒",
+   "off_query": "Rapsöl"
+  },
+  {
+   "id": "coconut_oel",
+   "name": "Kokosöl",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🥥",
+   "off_query": "Kokosöl"
+  },
+  {
+   "id": "sesamoel",
+   "name": "Sesamöl",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 365,
+   "emoji": "🫒",
+   "off_query": "Sesamöl"
+  },
+  {
+   "id": "essig",
+   "name": "Apfelessig",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 1000,
+   "emoji": "🍎",
+   "off_query": "Apfelessig"
+  },
+  {
+   "id": "balsamico",
+   "name": "Balsamico",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 1000,
+   "emoji": "🍇",
+   "off_query": "Balsamico"
+  },
+  {
+   "id": "weinessig",
+   "name": "Weinessig",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 1000,
+   "emoji": "🍷",
+   "off_query": "Weinessig"
+  },
+  {
+   "id": "reisessig",
+   "name": "Reisessig",
+   "category": "Öle & Essig",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 1000,
+   "emoji": "🍚",
+   "off_query": "Reisessig"
+  },
+  {
+   "id": "salz",
+   "name": "Salz",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 3000,
+   "emoji": "🧂",
+   "off_query": "Salz"
+  },
+  {
+   "id": "pfeffer",
+   "name": "Pfeffer",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 1000,
+   "emoji": "🌶️",
+   "off_query": "Pfeffer schwarz"
+  },
+  {
+   "id": "paprikapulver",
+   "name": "Paprikapulver",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🌶️",
+   "off_query": "Paprikapulver edelsüß"
+  },
+  {
+   "id": "curry",
+   "name": "Currypulver",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🍛",
+   "off_query": "Currypulver"
+  },
+  {
+   "id": "zimt",
+   "name": "Zimt",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🍂",
+   "off_query": "Zimt"
+  },
+  {
+   "id": "muskat",
+   "name": "Muskat",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🌰",
+   "off_query": "Muskat"
+  },
+  {
+   "id": "oregano",
+   "name": "Oregano",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🌿",
+   "off_query": "Oregano"
+  },
+  {
+   "id": "basilikum_getrocknet",
+   "name": "Basilikum (getrocknet)",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🌿",
+   "off_query": "Basilikum getrocknet"
+  },
+  {
+   "id": "thymian",
+   "name": "Thymian",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🌿",
+   "off_query": "Thymian"
+  },
+  {
+   "id": "rosmarin",
+   "name": "Rosmarin",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🌿",
+   "off_query": "Rosmarin"
+  },
+  {
+   "id": "kreuzkruemmel",
+   "name": "Kreuzkümmel",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🌿",
+   "off_query": "Kreuzkümmel"
+  },
+  {
+   "id": "cayenne",
+   "name": "Cayennepfeffer",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🌶️",
+   "off_query": "Cayennepfeffer"
+  },
+  {
+   "id": "chiliflocken",
+   "name": "Chiliflocken",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🌶️",
+   "off_query": "Chiliflocken"
+  },
+  {
+   "id": "currypulver_rot",
+   "name": "Rote Curypaste",
+   "category": "Gewürze",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🍛",
+   "off_query": "Currypaste"
+  },
+  {
+   "id": "bruehepulver",
+   "name": "Brühpulver",
+   "category": "Grundzutaten",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🍲",
+   "off_query": "Gemüsebrühe"
+  },
+  {
+   "id": "nudeln",
+   "name": "Spaghetti",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🍝",
+   "off_query": "Spaghetti"
+  },
+  {
+   "id": "nudeln_penne",
+   "name": "Penne",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🍝",
+   "off_query": "Penne"
+  },
+  {
+   "id": "nudeln_fusilli",
+   "name": "Fusilli",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🌀",
+   "off_query": "Fusilli"
+  },
+  {
+   "id": "macaroni",
+   "name": "Makkaroni",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🍝",
+   "off_query": "Makkaroni"
+  },
+  {
+   "id": "reis",
+   "name": "Reis",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 1000,
+   "emoji": "🍚",
+   "off_query": "Reis"
+  },
+  {
+   "id": "basmatireis",
+   "name": "Basmatireis",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 1000,
+   "emoji": "🍚",
+   "off_query": "Basmatireis"
+  },
+  {
+   "id": "jasminreis",
+   "name": "Jasminreis",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 1000,
+   "emoji": "🍚",
+   "off_query": "Jasminreis"
+  },
+  {
+   "id": "couscous",
+   "name": "Couscous",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🥣",
+   "off_query": "Couscous"
+  },
+  {
+   "id": "quinoa",
+   "name": "Quinoa",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🌾",
+   "off_query": "Quinoa"
+  },
+  {
+   "id": "buhrweizen",
+   "name": "Bulgur",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 540,
+   "emoji": "🌾",
+   "off_query": "Bulgur"
+  },
+  {
+   "id": "kichererbsen",
+   "name": "Kichererbsen (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 730,
+   "emoji": "🥫",
+   "off_query": "Kichererbsen"
+  },
+  {
+   "id": "kidney_bohnen",
+   "name": "Kidneybohnen (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 730,
+   "emoji": "🫘",
+   "off_query": "Kidneybohnen"
+  },
+  {
+   "id": "weisse_bohnen",
+   "name": "Weiße Bohnen (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 730,
+   "emoji": "🫘",
+   "off_query": "Weiße Bohnen"
+  },
+  {
+   "id": "mais_dose",
+   "name": "Mais (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 730,
+   "emoji": "🌽",
+   "off_query": "Mais"
+  },
+  {
+   "id": "erbsen_dose",
+   "name": "Erbsen (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 730,
+   "emoji": "🟢",
+   "off_query": "Erbsen"
+  },
+  {
+   "id": "linsen_rot",
+   "name": "Rote Linsen",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🟠",
+   "off_query": "Rote Linsen"
+  },
+  {
+   "id": "linsen_gruen",
+   "name": "Grüne Linsen",
+   "category": "Beilagen & Teigwaren",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 730,
+   "emoji": "🟢",
+   "off_query": "Grüne Linsen"
+  },
+  {
+   "id": "dosentomaten",
+   "name": "Stücktomaten (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 730,
+   "emoji": "🍅",
+   "off_query": "Stücktomaten"
+  },
+  {
+   "id": "tomatenmark",
+   "name": "Tomatenmark",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🍅",
+   "off_query": "Tomatenmark"
+  },
+  {
+   "id": "passierte_tomaten",
+   "name": "Passierte Tomaten",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "ml",
+   "shelf_life_days": 540,
+   "emoji": "🍅",
+   "off_query": "Passierte Tomaten"
+  },
+  {
+   "id": "thonhdose",
+   "name": "Thunfisch (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 1000,
+   "emoji": "🐟",
+   "off_query": "Thunfisch"
+  },
+  {
+   "id": "sardinen",
+   "name": "Sardinen (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 1000,
+   "emoji": "🐟",
+   "off_query": "Sardinen"
+  },
+  {
+   "id": "makrelen_dose",
+   "name": "Makrelen (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 1000,
+   "emoji": "🐟",
+   "off_query": "Makrelen"
+  },
+  {
+   "id": "wuerstchen_dose",
+   "name": "Fleischwurst (Dose)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 1000,
+   "emoji": "🥫",
+   "off_query": "Fleischwurst"
+  },
+  {
+   "id": "eier_mayo",
+   "name": "Eiermayo",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Glas",
+   "shelf_life_days": 730,
+   "emoji": "🥚",
+   "off_query": "Eiermayo"
+  },
+  {
+   "id": "suppe_fertig",
+   "name": "Fertigsuppe",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Dose",
+   "shelf_life_days": 540,
+   "emoji": "🍲",
+   "off_query": "Fertigsuppe"
+  },
+  {
+   "id": "fertiggericht",
+   "name": "Fertiggericht (Dose/Tüte)",
+   "category": "Konserven",
+   "location": "pantry",
+   "unit": "Portion",
+   "shelf_life_days": 365,
+   "emoji": "🍲",
+   "off_query": "Fertiggericht"
+  },
+  {
+   "id": "kaffee_bohnen",
+   "name": "Kaffee (Bohnen)",
+   "category": "Kaffee & Tee",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "☕",
+   "off_query": "Kaffeebohnen"
+  },
+  {
+   "id": "kaffee_mahlzeit",
+   "name": "Kaffee (gemahlen)",
+   "category": "Kaffee & Tee",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "☕",
+   "off_query": "Gemahlener Kaffee"
+  },
+  {
+   "id": "espresso_kapseln",
+   "name": "Kaffee kapseln",
+   "category": "Kaffee & Tee",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 365,
+   "emoji": "☕",
+   "off_query": "Kaffee kapseln"
+  },
+  {
+   "id": "tee_schwarz",
+   "name": "Schwarzer Tee",
+   "category": "Kaffee & Tee",
+   "location": "pantry",
+   "unit": "Beutel",
+   "shelf_life_days": 730,
+   "emoji": "🫖",
+   "off_query": "Schwarzer Tee"
+  },
+  {
+   "id": "tee_kamille",
+   "name": "Kamillentee",
+   "category": "Kaffee & Tee",
+   "location": "pantry",
+   "unit": "Beutel",
+   "shelf_life_days": 730,
+   "emoji": "🌼",
+   "off_query": "Kamillentee"
+  },
+  {
+   "id": "tee_gruen",
+   "name": "Grüner Tee",
+   "category": "Kaffee & Tee",
+   "location": "pantry",
+   "unit": "Beutel",
+   "shelf_life_days": 730,
+   "emoji": "🍵",
+   "off_query": "Grüner Tee"
+  },
+  {
+   "id": "kakao_pulver_getraenk",
+   "name": "Trinkkakao",
+   "category": "Kaffee & Tee",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🍫",
+   "off_query": "Trinkkakao"
+  },
+  {
+   "id": "limonade",
+   "name": "Limonade",
+   "category": "Getränke",
+   "location": "pantry",
+   "unit": "Flasche",
+   "shelf_life_days": 270,
+   "emoji": "🥤",
+   "off_query": "Limoflasche"
+  },
+  {
+   "id": "cola",
+   "name": "Cola",
+   "category": "Getränke",
+   "location": "pantry",
+   "unit": "Flasche",
+   "shelf_life_days": 270,
+   "emoji": "🥤",
+   "off_query": "Cola"
+  },
+  {
+   "id": "wasser",
+   "name": "Mineralwasser",
+   "category": "Getränke",
+   "location": "pantry",
+   "unit": "Flasche",
+   "shelf_life_days": 365,
+   "emoji": "💧",
+   "off_query": "Mineralwasser"
+  },
+  {
+   "id": "bier",
+   "name": "Bier",
+   "category": "Getränke",
+   "location": "pantry",
+   "unit": "Flasche",
+   "shelf_life_days": 365,
+   "emoji": "🍺",
+   "off_query": "Bier"
+  },
+  {
+   "id": "wein_rot",
+   "name": "Rotwein",
+   "category": "Getränke",
+   "location": "pantry",
+   "unit": "Flasche",
+   "shelf_life_days": 1000,
+   "emoji": "🍷",
+   "off_query": "Rotwein"
+  },
+  {
+   "id": "wein_weiss",
+   "name": "Weißwein",
+   "category": "Getränke",
+   "location": "pantry",
+   "unit": "Flasche",
+   "shelf_life_days": 1000,
+   "emoji": "🥂",
+   "off_query": "Weißwein"
+  },
+  {
+   "id": "apfelschorle",
+   "name": "Apfelschorle",
+   "category": "Getränke",
+   "location": "fridge",
+   "unit": "Flasche",
+   "shelf_life_days": 30,
+   "emoji": "🍹",
+   "off_query": "Apfelschorle"
+  },
+  {
+   "id": "saft_orangensaft",
+   "name": "Orangensaft",
+   "category": "Getränke",
+   "location": "fridge",
+   "unit": "l",
+   "shelf_life_days": 14,
+   "emoji": "🍊",
+   "off_query": "Orangensaft"
+  },
+  {
+   "id": "saft_apfelsaft",
+   "name": "Apfelsaft",
+   "category": "Getränke",
+   "location": "fridge",
+   "unit": "l",
+   "shelf_life_days": 21,
+   "emoji": "🍎",
+   "off_query": "Apfelsaft"
+  },
+  {
+   "id": "eistee",
+   "name": "Eistee",
+   "category": "Getränke",
+   "location": "fridge",
+   "unit": "Flasche",
+   "shelf_life_days": 270,
+   "emoji": "🧊",
+   "off_query": "Eistee"
+  },
+  {
+   "id": "tiefkohl_pizza",
+   "name": "Tiefkühlpizza",
+   "category": "Tiefkühl",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 365,
+   "emoji": "🍕",
+   "off_query": "Tiefkühlpizza"
+  },
+  {
+   "id": "tiefkuehl_promenaden",
+   "name": "TK-Pommes",
+   "category": "Tiefkühl",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🍟",
+   "off_query": "Pommes tiefkühl"
+  },
+  {
+   "id": "tiefkuehl_gemuese",
+   "name": "TK-Gemisch",
+   "category": "Tiefkühl",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🥦",
+   "off_query": "Tiefkühlgemüse"
+  },
+  {
+   "id": "tiefkuehl_spinat",
+   "name": "TK-Blattspinat",
+   "category": "Tiefkühl",
+   "location": "pantry",
+   "unit": "g",
+   "shelf_life_days": 365,
+   "emoji": "🥬",
+   "off_query": "Blattspinat tiefkühl"
+  },
+  {
+   "id": "speiseeis",
+   "name": "Speiseeis",
+   "category": "Tiefkühl",
+   "location": "pantry",
+   "unit": "l",
+   "shelf_life_days": 180,
+   "emoji": "🍦",
+   "off_query": "Speiseeis"
+  },
+  {
+   "id": "eiskugeln",
+   "name": "Eiskugeln",
+   "category": "Tiefkühl",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 180,
+   "emoji": "🍨",
+   "off_query": "Eiskugeln"
+  },
+  {
+   "id": "tiefkuehl_backwaren",
+   "name": "TK-Brötchen",
+   "category": "Tiefkühl",
+   "location": "pantry",
+   "unit": "Stück",
+   "shelf_life_days": 180,
+   "emoji": "🥐",
+   "off_query": "TK Brötchen"
+  },
+  {
+   "id": "eis_wuerfel",
+   "name": "Eiswürfel",
+   "category": "Tiefkühl",
+   "location": "pantry",
+   "unit": "Beutel",
+   "shelf_life_days": 365,
+   "emoji": "🧊",
+   "off_query": "Eiswürfel"
+  }
+ ]
+}

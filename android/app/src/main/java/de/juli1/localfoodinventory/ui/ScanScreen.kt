@@ -1,0 +1,558 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package de.juli1.localfoodinventory.ui
+
+import android.annotation.SuppressLint
+import android.net.Uri
+import android.util.Size
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import coil.compose.AsyncImage
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
+import de.juli1.localfoodinventory.data.BarcodeProduct
+import de.juli1.localfoodinventory.data.Item
+import de.juli1.localfoodinventory.data.Repo
+import de.juli1.localfoodinventory.data.ScanItem
+import de.juli1.localfoodinventory.data.ScanResult
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.concurrent.Executors
+
+private enum class ScanMode(val label: String) { BARCODE("🔎 Barcode"), PHOTO("🤖 KI-Foto") }
+
+@Composable
+fun ScanScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var mode by remember { mutableStateOf(ScanMode.BARCODE) }
+    var hasPermission by remember { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted -> hasPermission = granted }
+
+    LaunchedEffect(Unit) {
+        hasPermission = ContextCompat.checkSelfPermission(
+            context, android.Manifest.permission.CAMERA,
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!hasPermission) permissionLauncher.launch(android.Manifest.permission.CAMERA)
+    }
+
+    Column(modifier.fillMaxSize().padding(16.dp)) {
+        Text("Scannen", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            ScanMode.entries.forEachIndexed { i, m ->
+                SegmentedButton(
+                    selected = mode == m,
+                    onClick = { mode = m },
+                    shape = SegmentedButtonDefaults.itemShape(index = i, count = ScanMode.entries.size),
+                ) { Text(m.label) }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
+        when (mode) {
+            ScanMode.BARCODE -> BarcodeScanContent(hasPermission, Modifier.weight(1f))
+            ScanMode.PHOTO -> PhotoScanContent(hasPermission, Modifier.weight(1f))
+        }
+    }
+}
+
+/* ---------------- Barcode ---------------- */
+
+@Composable
+private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
+    var product by remember { mutableStateOf<BarcodeProduct?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var added by remember { mutableStateOf(false) }
+    var lastCode by remember { mutableStateOf("") }
+    var lastScanAt by remember { mutableStateOf(0L) }
+    val scope = rememberCoroutineScope()
+
+    fun handleCode(code: String) {
+        val now = System.currentTimeMillis()
+        if (code == lastCode && now - lastScanAt < 5000) return
+        lastCode = code
+        lastScanAt = now
+        busy = true
+        error = null
+        added = false
+        scope.launch {
+            product = runCatching { Repo.lookupBarcode(code) }.getOrNull()
+            if (product == null) error = "Produkt nicht gefunden (Code $code)"
+            busy = false
+        }
+    }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!hasPermission) {
+            InfoBox("Kameraberechtigung wird benötigt, um Barcodes zu scannen.")
+            return@Column
+        }
+        val p = product
+        if (p == null) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                CameraBox(barcodeEnabled = !busy, onBarcode = ::handleCode, modifier = Modifier.fillMaxSize())
+                Text(
+                    "Barcode ins Rahmen halten",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(12.dp),
+                )
+            }
+            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        } else {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (p.image.isNotBlank()) {
+                        AsyncImage(
+                            model = p.image,
+                            contentDescription = null,
+                            modifier = Modifier.size(160.dp),
+                            contentScale = ContentScale.Fit,
+                        )
+                    }
+                    Text(
+                        p.name.ifBlank { "Unbekanntes Produkt" },
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (p.brand.isNotBlank()) Text(p.brand, color = Color.Gray)
+                    if (p.quantity.isNotBlank()) Text("Inhalt: ${p.quantity}", style = MaterialTheme.typography.bodySmall)
+                    Text("Code: ${p.code}", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    Spacer(Modifier.height(12.dp))
+                    if (added) {
+                        Text("✓ Hinzugefügt!", color = StatusOk, fontWeight = FontWeight.Bold)
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { addScanned(p, "pantry", "🔎", scope) { added = true } }) { Text("→ Lager") }
+                            Button(onClick = { addScanned(p, "fridge", "🧊", scope) { added = true } }) { Text("→ Kühlschrank") }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(onClick = { product = null; error = null; lastCode = "" }) {
+                        Text("Nächstes Produkt scannen")
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun addScanned(
+    p: BarcodeProduct,
+    location: String,
+    emoji: String,
+    scope: kotlinx.coroutines.CoroutineScope,
+    onDone: () -> Unit,
+) {
+    scope.launch {
+        runCatching {
+            Repo.addItem(
+                Item(
+                    id = 0,
+                    name = p.name.ifBlank { "Produkt ${p.code}" },
+                    category = p.category,
+                    location = location,
+                    barcode = p.code,
+                    photo = p.image,
+                    emoji = emoji,
+                    unit = p.quantity.ifBlank { "Stück" },
+                ),
+            )
+        }
+        onDone()
+    }
+}
+
+/* ---------------- KI-Foto ---------------- */
+
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@Composable
+private fun PhotoScanContent(hasPermission: Boolean, modifier: Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var analyzing by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<ScanResult?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var targetLocation by remember { mutableStateOf("pantry") }
+    val selected = remember { mutableStateOf(setOf<Int>()) }
+
+    fun analyzeFile(file: File) {
+        analyzing = true
+        error = null
+        result = null
+        selected.value = emptySet()
+        scope.launch {
+            result = runCatching { Repo.scanPhoto(file) }.getOrNull()
+            if (result == null) error = "Analyse fehlgeschlagen – läuft der Server mit LLM-Verbindung?"
+            selected.value = result?.items?.indices?.filter { result!!.items[it].matched }?.toSet() ?: emptySet()
+            analyzing = false
+        }
+    }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            analyzing = true
+            error = null
+            result = null
+            val file = withContext(Dispatchers.IO) {
+                val f = File(context.cacheDir, "scan_${System.currentTimeMillis()}.jpg")
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    f.outputStream().use { input.copyTo(it) }
+                }
+                f
+            }
+            analyzeFile(file)
+        }
+    }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = {
+                    val dir = File(context.cacheDir, "captures").apply { mkdirs() }
+                    val file = File(dir, "photo_${System.currentTimeMillis()}.jpg")
+                    CameraCapture.capture(file) { ok, err ->
+                        if (ok) analyzeFile(file)
+                        else error = err ?: "Kamera nicht verfügbar – bitte „Aus Galerie“ nutzen."
+                    }
+                },
+                enabled = !analyzing,
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Filled.CameraAlt, null)
+                Spacer(Modifier.width(6.dp))
+                Text("Foto aufnehmen")
+            }
+            OutlinedButton(
+                onClick = {
+                    galleryLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
+                enabled = !analyzing,
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Filled.PhotoLibrary, null)
+                Spacer(Modifier.width(6.dp))
+                Text("Aus Galerie")
+            }
+        }
+
+        if (!hasPermission) {
+            InfoBox("Ohne Kamerafreigabe kannst du trotzdem ein Foto aus der Galerie auswerten.")
+        }
+
+        when {
+            analyzing -> Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(Modifier.height(12.dp))
+                    Text("🤖 KI analysiert das Foto …", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Das lokale LLM prüft, welche Artikel zu erkennen sind.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray,
+                    )
+                }
+            }
+
+            result == null -> {
+                if (hasPermission) {
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CameraBox(barcodeEnabled = false, onBarcode = {}, modifier = Modifier.fillMaxSize())
+                    }
+                } else {
+                    InfoBox("Erlaube den Kamerazugriff oder wähle ein Foto aus der Galerie.")
+                }
+            }
+
+            else -> {
+                val res = result!!
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Ziel:", style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.width(8.dp))
+                    FilterChip(
+                        selected = targetLocation == "fridge",
+                        onClick = { targetLocation = "fridge" },
+                        label = { Text("🧊 Kühlschrank") },
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    FilterChip(
+                        selected = targetLocation == "pantry",
+                        onClick = { targetLocation = "pantry" },
+                        label = { Text("📦 Lager") },
+                    )
+                }
+                LazyColumn(
+                    Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(res.items.indices.toList()) { i ->
+                        val si = res.items[i]
+                        ScanItemRow(
+                            scanItem = si,
+                            checked = selected.value.contains(i),
+                            onCheckedChange = { checked ->
+                                selected.value = if (checked) selected.value + i else selected.value - i
+                            },
+                        )
+                    }
+                    if (res.items.isEmpty()) {
+                        item {
+                            Text("Keine Artikel erkannt. Versuche besseres Licht oder ein näheres Foto.")
+                        }
+                    }
+                }
+                Button(
+                    enabled = selected.value.isNotEmpty(),
+                    onClick = {
+                        scope.launch {
+                            selected.value.toList().forEach { i ->
+                                val si = res.items[i]
+                                val food = si.food
+                                runCatching {
+                                    Repo.addItem(
+                                        Item(
+                                            id = 0,
+                                            foodId = food?.id,
+                                            name = food?.name ?: si.name,
+                                            category = food?.category ?: "",
+                                            location = targetLocation,
+                                            emoji = food?.emoji ?: "🤖",
+                                            unit = food?.unit ?: "Portion",
+                                            note = if (si.menge.isNotBlank()) "KI-Schätzung: ${si.menge}" else "",
+                                        ),
+                                    )
+                                }
+                            }
+                            result = null
+                            selected.value = emptySet()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Auswahl hinzufügen (${selected.value.size})") }
+                OutlinedButton(
+                    onClick = { result = null },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Neues Foto") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScanItemRow(scanItem: ScanItem, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilterChip(
+                selected = checked,
+                onClick = { onCheckedChange(!checked) },
+                label = { Text(if (checked) "✓" else "+") },
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(scanItem.food?.emoji ?: "❔", fontSize = 26.sp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    scanItem.food?.name ?: scanItem.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (scanItem.matched) FontWeight.SemiBold else FontWeight.Normal,
+                )
+                val info = buildString {
+                    if (!scanItem.matched) append("nicht im Katalog · ")
+                    if (scanItem.menge.isNotBlank()) append(scanItem.menge)
+                    if (scanItem.sicherheit.isNotBlank()) append(" · Sicherheit: ${scanItem.sicherheit}")
+                }
+                if (info.isNotBlank()) {
+                    Text(info, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoBox(text: String) {
+    Card(Modifier.fillMaxWidth()) {
+        Text(text, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/* ---------------- Kamera-Anbindung ---------------- */
+
+/** Hält die aktive ImageCapture-Funktion, damit der Foto-Button sie aufrufen kann. */
+private object CameraCapture {
+    @Volatile
+    var active: ((File, (Boolean, String?) -> Unit) -> Unit)? = null
+
+    fun capture(file: File, done: (Boolean, String?) -> Unit) {
+        val a = active
+        if (a == null) done(false, "Keine Kamera aktiv") else a(file, done)
+    }
+}
+
+@Composable
+private fun CameraBox(
+    barcodeEnabled: Boolean,
+    onBarcode: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val currentOnBarcode by rememberUpdatedState(onBarcode)
+    val currentBarcodeEnabled by rememberUpdatedState(barcodeEnabled)
+    val executor = remember { Executors.newSingleThreadExecutor() }
+    val scanner = remember {
+        BarcodeScanning.getClient(
+            BarcodeScannerOptions.Builder()
+                .setBarcodeFormats(
+                    Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8,
+                    Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_CODE_128,
+                )
+                .build(),
+        )
+    }
+
+    AndroidView(
+        modifier = modifier,
+        factory = { ctx ->
+            val previewView = PreviewView(ctx)
+            val providerFuture = ProcessCameraProvider.getInstance(ctx)
+            providerFuture.addListener({
+                runCatching {
+                    val provider = providerFuture.get()
+                    val preview = Preview.Builder().build().also {
+                        it.setSurfaceProvider(previewView.surfaceProvider)
+                    }
+                    val analysis = ImageAnalysis.Builder()
+                        .setTargetResolution(Size(1280, 720))
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .build()
+                    analysis.setAnalyzer(executor) { proxy: ImageProxy ->
+                        if (!currentBarcodeEnabled) {
+                            proxy.close()
+                            return@setAnalyzer
+                        }
+                        val media = proxy.image
+                        if (media == null) {
+                            proxy.close()
+                            return@setAnalyzer
+                        }
+                        val inputImage = com.google.mlkit.vision.common.InputImage.fromMediaImage(
+                            media, proxy.imageInfo.rotationDegrees,
+                        )
+                        scanner.process(inputImage)
+                            .addOnSuccessListener { bars ->
+                                bars.firstOrNull { it.format != Barcode.FORMAT_UNKNOWN }?.rawValue
+                                    ?.let { currentOnBarcode(it) }
+                                proxy.close()
+                            }
+                            .addOnFailureListener { proxy.close() }
+                    }
+                    val capture = ImageCapture.Builder()
+                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                        .build()
+                    provider.unbindAll()
+                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, capture)
+                    CameraCapture.active = { file, done ->
+                        val out = ImageCapture.OutputFileOptions.Builder(file).build()
+                        capture.takePicture(
+                            out,
+                            ContextCompat.getMainExecutor(ctx),
+                            object : ImageCapture.OnImageSavedCallback {
+                                override fun onImageSaved(result: ImageCapture.OutputFileResults) {
+                                    done(true, null)
+                                }
+
+                                override fun onError(exc: ImageCaptureException) {
+                                    done(false, exc.message)
+                                }
+                            },
+                        )
+                    }
+                }
+            }, ContextCompat.getMainExecutor(ctx))
+            previewView
+        },
+        onRelease = {
+            CameraCapture.active = null
+            executor.shutdown()
+        },
+    )
+
+    DisposableEffect(Unit) {
+        onDispose { runCatching { scanner.close() } }
+    }
+}

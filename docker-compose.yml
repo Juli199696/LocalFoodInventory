@@ -1,0 +1,18 @@
+services:
+  localfoodinventory:
+    build: ./server
+    container_name: localfoodinventory
+    restart: unless-stopped
+    ports:
+      - "8095:8095"
+    volumes:
+      - lfi-data:/data
+    environment:
+      # LLM (Vision) für den Foto-Scan – STrata auf dem Host
+      STRATA_URL: "http://host.docker.internal:47831/v1"
+      STRATA_MODEL: "qwen4-35b-a3b-ud-q4_k_xl"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  lfi-data:
