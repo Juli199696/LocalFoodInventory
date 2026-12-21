@@ -16,3 +16,6 @@ __pycache__/
 .idea/
 *.iml
 .DS_Store
+android/keystore/
+*.jks
+keystore.properties

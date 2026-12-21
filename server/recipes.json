@@ -1103,6 +1103,728 @@
     "140 g Hafermilch",
     "Zimt"
    ]
+  },
+  {
+   "id": "wb_afrikanisches_huhn",
+   "name": "Afrikanisches Huhn",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "1800 g Hähnchenteile",
+    "60 ml Pflanzenöl",
+    "1 TL Salz",
+    "1 TL Currypulver",
+    "1 große Zwiebel",
+    "1 große rote Paprika",
+    "1 große Tomate",
+    "350 g roher weißer Reis",
+    "60 g Erdnussbutter mit Stücken",
+    "60 ml warmes Wasser"
+   ]
+  },
+  {
+   "id": "wb_apfel_chili_chutney",
+   "name": "Apfel-Chili-Chutney",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "6-10 Äpfel je nach Größe",
+    "1-2 rote Chili (je nach gewünschter Schärfe)",
+    "250 ml Apfelessig",
+    "100 ml Balsamico",
+    "100 g Zucker",
+    "75 g Ingwer",
+    "Schnittlauch (2 Finger dickes Bündel, alternativ Frühlingszwiebel oder Chalotten)",
+    "2 gehäufte EL Kurkuma",
+    "1 gehäufter EL Koriandersamen (gemahlen)",
+    "1 TL Kreuzkümmel (gemahlen)",
+    "Zitronensaft",
+    "Salz"
+   ]
+  },
+  {
+   "id": "wb_apfelkuchen",
+   "name": "Apfelkuchen",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "40 g Mehl",
+    "40 g Zucker",
+    "2 Eier",
+    "40 ml Milch",
+    "250 g Weißmehl",
+    "100 g Butter",
+    "3 Prisen Salz",
+    "3 Äpfel"
+   ]
+  },
+  {
+   "id": "wb_apfelpfannkuchen",
+   "name": "Apfelpfannkuchen",
+   "zeit_minuten": 0,
+   "portionen": 2,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "250 g Mehl",
+    "30 g Butter",
+    "3 leicht säuerliche Äpfel",
+    "3 Eier",
+    "1/2 l Milch",
+    "1 TL Backpulver",
+    "1 TL Salz",
+    "Puderzucker"
+   ]
+  },
+  {
+   "id": "wb_apfelpizza",
+   "name": "Apfelpizza",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "1 Packung tiefgekühlter Blätterteig",
+    "350 g gemischtes Hack",
+    "Salz",
+    "Pfeffer",
+    "1 Teelöffel Thymian, getrocknet",
+    "1 Teelöffel Oregano, getrocknet",
+    "1 Knoblauchzehe",
+    "3 Esslöffel Butter",
+    "2 Zwiebeln",
+    "4 mittelgroße, herbsäuerliche Äpfel",
+    "2 Tomaten",
+    "3 Eier",
+    "200 g geriebener Emmentaler"
+   ]
+  },
+  {
+   "id": "wb_apfelstreuselkuchen",
+   "name": "Apfelstreuselkuchen",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "Streusel:",
+    "175 g Butter",
+    "125 g Zucker",
+    "5 mL Zimt",
+    "250 g Mehl",
+    "Äpfeln:",
+    "4 große Äpfel, z. B. Boskoop – ca. 1,5 kg",
+    "Kuchen:",
+    "300 g Butter",
+    "300 g Zucker",
+    "15 ml Vanilleextrakt oder 3 Päckchen Vanillezucker",
+    "6 Eier",
+    "5 mL Backpulver",
+    "500 g Mehl"
+   ]
+  },
+  {
+   "id": "wb_artischocken_und_spargel_in_apfelwein",
+   "name": "Artischocken und spargel in apfelwein",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "400 g grüner Spargel",
+    "3 Tomaten",
+    "8 Artischockenherzen (Glas oder Dose)",
+    "1 Schalotte",
+    "40 g roher Schinken, in Scheiben geschnitten",
+    "einige Blätter frischen Basilikum",
+    "3 EL Olivenöl",
+    "1 Glas Apfelwein (ca. 0,2 l)",
+    "Salz und Pfeffer n.B."
+   ]
+  },
+  {
+   "id": "wb_auberginensalat",
+   "name": "Auberginensalat",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "4 Auberginen",
+    "1 Bund Petersilie",
+    "1-2 Knoblauchzehen",
+    "4 Sardellenfilets",
+    "Salz n.B.",
+    "Weißweinessig n.B.",
+    "1 Messerspitze getrocknete Chilischoten",
+    "Olivenöl extra virgin n.B."
+   ]
+  },
+  {
+   "id": "wb_badische_schneckensuppe",
+   "name": "Badische Schneckensuppe",
+   "zeit_minuten": 0,
+   "portionen": 3,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "1 Dutzend Schnecken",
+    "2 l Brühe",
+    "200 g saure Sahne",
+    "1 kg Kartoffeln",
+    "2-6 Zehen Knoblauch",
+    "1 Bund Petersilie",
+    "1 Bund Schnittlauch",
+    "Salz und Pfeffer"
+   ]
+  },
+  {
+   "id": "wb_bananenbrot",
+   "name": "Bananenbrot",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "3 reife Bananen",
+    "200 g Zucker",
+    "1 Ei",
+    "1 Päckchen Vanillezucker",
+    "300 g Mehl",
+    "1/2 kleinen Löffel Salz",
+    "1 kleinen Löffel Backpulver",
+    "2 große Löffel Öl"
+   ]
+  },
+  {
+   "id": "wb_bananenkuchen",
+   "name": "Bananenkuchen",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "250 g Butter oder Margarine",
+    "200 g Zucker,",
+    "4 Eier,",
+    "1 Päckchen Vanillinzucker,",
+    "400 g Mehl,",
+    "125 ml Milch,",
+    "1 Päckchen Backpulver,",
+    "2 sehr reife Banane,",
+    "75 g gehackte Walnüsse,",
+    "eine Prise Salz,"
+   ]
+  },
+  {
+   "id": "wb_bananenmuffins",
+   "name": "Bananenmuffins",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "eine reife Banane",
+    "3 Möhren",
+    "100 g zerlassene Butter",
+    "3 Eier",
+    "75 ml Milch",
+    "200 g Mehl",
+    "150 g Zucker",
+    "1 Päckchen Vanillezucker",
+    "75 g Maisstärke",
+    "2 TL Backpulver",
+    "1 TL gemahlenen Zimt",
+    "Prise Salz",
+    "Papierförmchen"
+   ]
+  },
+  {
+   "id": "wb_bandnudeln_mit_sahnesauce",
+   "name": "Bandnudeln mit Sahnesauce",
+   "zeit_minuten": 0,
+   "portionen": 1,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "250g (grüne) Bandnudeln",
+    "400ml Sahne",
+    "etwas Milch",
+    "gekochten Schinken",
+    "Krabben",
+    "Salz und Pfeffer"
+   ]
+  },
+  {
+   "id": "wb_barbarakuchen",
+   "name": "Barbarakuchen",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "200 g Butter oder Margarine",
+    "250 g Zucker",
+    "125 g Mehl",
+    "125 g Kartoffelmehl",
+    "1 Päckchen Vanillezucker",
+    "4 Eier",
+    "1 Prise Salz",
+    "1 Päckchen Backpulver",
+    "150 g Puderzucker",
+    "4 Esslöffel Zitronensaft"
+   ]
+  },
+  {
+   "id": "wb_bayerische_creme",
+   "name": "Bayerische Creme",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "300 ml Milch",
+    "200 ml Sahne",
+    "4 Eigelb",
+    "70 g Zucker",
+    "1 Vanilleschote",
+    "4-5 Gelatine",
+    "1 Prise Salz"
+   ]
+  },
+  {
+   "id": "wb_belgische_zwiebelsuppe",
+   "name": "Belgische Zwiebelsuppe",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "1 Knoblauchzehe",
+    "70 g Zwiebeln",
+    "40 g  Butter",
+    "1 1/4 Liter Fleischbrühe",
+    "4 Scheiben Toastbrot",
+    "200 g Hartkäse",
+    "1 Glas Portwein"
+   ]
+  },
+  {
+   "id": "wb_berliner_pfannkuchen",
+   "name": "Berliner Pfannkuchen",
+   "zeit_minuten": 0,
+   "portionen": 15,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "500 g Mehl",
+    "1/8 l Milch",
+    "Packung Frischhefe (42g)",
+    "100 g Butter",
+    "100 g Zucker",
+    "2 Eier",
+    "Prise Salz",
+    "Schale von 1/2 Zitrone",
+    "Fett zum Ausbacken"
+   ]
+  },
+  {
+   "id": "wb_blätterteig_mit_spinat",
+   "name": "Blätterteig mit Spinat",
+   "zeit_minuten": 0,
+   "portionen": 2,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "1 Packung Blätterteig",
+    "1 Packung TK Blattspinat (ohne Blubb)",
+    "3 Tomaten",
+    "5 Knoblauchzehen",
+    "1-2 frische Chilischoten",
+    "Käse (Parmesan auch Schafskäse oder einfach Gouda)",
+    "Olivenöl"
+   ]
+  },
+  {
+   "id": "wb_bohnenmus_mit_mais",
+   "name": "Bohnenmus mit Mais",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "500 g rote Bohnen (Kidney- oder Pinto-Bohnen)",
+    "1/2 l Tomatensaft",
+    "100 g Gemüse-Mais",
+    "1 TL Kreuzkümmel",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "wb_bratkartoffeln",
+   "name": "Bratkartoffeln",
+   "zeit_minuten": 0,
+   "portionen": 2,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "ca. 800 g Kartoffeln für zwei Personen",
+    "Pflanzenöl, Butterschmalz, Margarine oder Schmalz",
+    "etwas Salz",
+    "gemahlener Pfeffer",
+    "Speck",
+    "Zwiebeln",
+    "Kräuter nach Belieben (i.d.R. Majoran, aber auch Oregano, Petersilie, Paprika, frische Kräuter…)",
+    "eventuell Kümmel (ganz)",
+    "eventuell zwei Eier"
+   ]
+  },
+  {
+   "id": "wb_brik_mit_thunfisch",
+   "name": "Brik mit Thunfisch",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "4 mal Blätterteig (beim Asiaten oder Türken zu finden)",
+    "2 - 3 Kartoffeln (mittelgroß)",
+    "1 Dose Thunfisch in Olivenöl",
+    "1 weiße Zwiebel",
+    "4 Eier",
+    "Petersilie",
+    "Öl, Salz, Pfeffer",
+    "Kapern, falls gewünscht"
+   ]
+  },
+  {
+   "id": "wb_brokkoli_kartoffel_käse_suppe",
+   "name": "Brokkoli-Kartoffel-Käse-Suppe",
+   "zeit_minuten": 0,
+   "portionen": 3,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "350 g Brokkoli",
+    "200 g Kartoffel",
+    "50 g Cheddar, oder würziger Käse",
+    "2 mittelgroße Schalotten",
+    "500 ml Gemüsebrühe",
+    "1 TL scharfer Senf",
+    "Salz und Pfeffer"
+   ]
+  },
+  {
+   "id": "wb_brokkoligratin_mit_dreierlei_käse",
+   "name": "Brokkoligratin mit dreierlei Käse",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "750 g Brokkoli",
+    "250 g Kirschtomaten",
+    "4 Schalottenzwiebel",
+    "80 g Blauschimmelkäse",
+    "80 g Bergkäse",
+    "80 g Almkäse",
+    "2 EL Butter",
+    "frischer Basilikum"
+   ]
+  },
+  {
+   "id": "wb_brokkolisuppe",
+   "name": "Brokkolisuppe",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "2-3 Zwiebeln",
+    "2 Knoblauchzehen",
+    "500g Brokkoli",
+    "2l Wasser",
+    "300g saure Sahne",
+    "2 Tüten Brokkoli-Cremesuppenpulver",
+    "2 Zitronen oder entsprechend Konzentrat",
+    "Salz, Pfeffer"
+   ]
+  },
+  {
+   "id": "wb_brot_mit_käse_überbacken",
+   "name": "Brot mit Käse überbacken",
+   "zeit_minuten": 0,
+   "portionen": 1,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "Brot",
+    "Käse",
+    "evtl. Wurst"
+   ]
+  },
+  {
+   "id": "wb_brotaufstrich_aus_bohnen_dinkel_und_hafe",
+   "name": "Brotaufstrich aus Bohnen, Dinkel und Hafer",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "Bohnen (250g)",
+    "Haferflocken (150g)",
+    "frisch gemahlener Dinkel (150g)",
+    "Rapsöl oder anderes Pflanzenöl",
+    "optional:",
+    "Salz",
+    "Pfeffer",
+    "Kräuter und Gewürze",
+    "Gewürzmischung aus Maismehl, Chili, Zwiebel, Knoblauch, Pfeffer, Paprika und Natriumglutamat (optional) (kommerziell z.B. als Mexican Taco Seasoning Mix)"
+   ]
+  },
+  {
+   "id": "wb_brotaufstrich_aus_dinkel_tofu_und_haferf",
+   "name": "Brotaufstrich aus Dinkel, Tofu und Haferflocken",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "Haferflocken (150g)",
+    "Tofu (250g)",
+    "gemahlenen Dinkel (150g)",
+    "Gemüse (z.B. Paprika/Möhre oder Frühlingszwiebel/Gewürzgurke)",
+    "Margarine",
+    "Rapsöl oder anderes Pflanzenöl",
+    "Sojasauce",
+    "Senf",
+    "Ketchup",
+    "Knoblauch",
+    "Soja-Lecithin-Pulver"
+   ]
+  },
+  {
+   "id": "wb_brotaufstrich_aus_reis_und_weizen",
+   "name": "Brotaufstrich aus Reis und Weizen",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "Reis (400g)",
+    "Weizenmehl (150g)",
+    "Magarine",
+    "Rapsöl oder anderes Pflanzenöl",
+    "optional:",
+    "Sojasauce",
+    "Senf",
+    "Ketchup",
+    "Knoblauch",
+    "Soja Lecithin Pulver",
+    "Gewürzmischung aus Maismehl, Chili, Zwiebel, Knoblauch Pfeffer, Paprika und Natriumglutamat (optional) (kommerziell z.B. als Mexican Taco Seasoning Mix)"
+   ]
+  },
+  {
+   "id": "wb_bulgurauflauf",
+   "name": "Bulgurauflauf",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "2 Selleriestangen",
+    "3 Mittelgroße Möhren",
+    "1 Rote Paprika",
+    "1 Grüne Paprika",
+    "80g Butter",
+    "200g Bulgur",
+    "Salz",
+    "Pfeffer",
+    "Paprikapulver",
+    "1/2 l Gemüsebrühe",
+    "1 Ei",
+    "100g Sahne oder",
+    "100g Rama Cremefine",
+    "Butter für die Form",
+    "100g Gouda",
+    "1/2 Bund Petersilie"
+   ]
+  },
+  {
+   "id": "wb_böhmische_knoblauchsuppe",
+   "name": "Böhmische Knoblauchsuppe („Česnečka“)",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "2 EL Öl",
+    "2 Scheiben Weißbrot",
+    "4 EL Mandelstifte",
+    "6-8 Knoblauchzehen",
+    "1 Liter Rinderbrühe (oder Hühnerbrühe)",
+    "4 EL Weißwein",
+    "Schnittlauch"
+   ]
+  },
+  {
+   "id": "wb_böhmische_serviettenknödel",
+   "name": "Böhmische Serviettenknödel",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "5 leicht entrindete Semmeln vom Vortag",
+    "ca. 3/8 Liter Milch",
+    "3 Eigelb",
+    "3 Eiweiß",
+    "60 g Butter",
+    "Salz",
+    "Muskat",
+    "Butter für die Serviette (ich nehme eingefettete Alufolie)"
+   ]
+  },
+  {
+   "id": "wb_cellischer_kuchen",
+   "name": "Cellischer kuchen",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "Süßer Hefeteig",
+    "8 Eier",
+    "5 Becher saure Sahne",
+    "40 g Butter",
+    "2 Btl. Vanille Zucker",
+    "1 Btl. Vanille Pudding",
+    "1 L Milch",
+    "Grießbrei",
+    "Zucker",
+    "Mandelsplitter"
+   ]
+  },
+  {
+   "id": "wb_chefsalat",
+   "name": "Chefsalat",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "1 Ei",
+    "30 g Edamer Käse (30%)",
+    "30 g Kasseler, mager",
+    "50 g Radicchiosalat",
+    "4 EL Magerjoghurt",
+    "1 Tl Senf",
+    "1 Tl Tomatenketchup",
+    "1 EL Salatmayonnaise",
+    "etwas Zitronensaft",
+    "Pfeffer aus der Mühle"
+   ]
+  },
+  {
+   "id": "wb_curry_bandnudeln",
+   "name": "Curry-Bandnudeln",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "450 g Tagliatelle",
+    "150 g Mascarpone",
+    "150 g Garnelen bzw. Shrimps, tiefgefroren",
+    "100 g Erbsen, tiefgefroren",
+    "1 mittelgroße Zwiebel",
+    "2 TL mittelscharfer Curry",
+    "Salz",
+    "Margarine"
+   ]
+  },
+  {
+   "id": "wb_curry_gemüse",
+   "name": "Curry-Gemüse",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "2 Zwiebeln",
+    "1kg Gemüse z.B:",
+    "250g Blumenkohl",
+    "3 Kartoffeln",
+    "250g Champignons",
+    "250g rote Paprika",
+    "2 Bananen",
+    "400ml Kokosmilch",
+    "Currypulver"
+   ]
+  },
+  {
+   "id": "wb_curry_lauch_bratling",
+   "name": "Curry-Lauch-Bratling",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "[[w:Haferflocken|Haferflocken]]",
+    "[[w:Grieß|Weichweizengrieß]]",
+    "[[w:Maisstärke|Maisstärke]]",
+    "[[w:Poree|Poree]]",
+    "[[w:Zwiebeln|Zwiebeln]]",
+    "Gewürze: [[w:Curry|Curry]], Salz und Pfeffer."
+   ]
+  },
+  {
+   "id": "wb_curry_pfirsich_banane_sojageschnetzeltes",
+   "name": "Curry Pfirsich Banane Sojageschnetzeltes",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "Sojaschnetzel, [[w:Zwiebel|Zwiebel]], [[w:Paprika|Paprika]]",
+    "[[w:Sojasauce|Sojasauce]], [[w:Pflanzenöl|Pflanzenöl]]",
+    "Gewürze: [[w:Curry|Curry]], [[w:Paprikapulver|Paprikapulver]], [[w:Paprika#Etymologie_des_Begriffs_Chili|Chilies]], [[w:Bohnenkraut|Bohnenkraut]], [[w:Salz|Salz]], [[w:Schwarzer Pfeffer|Pfeffer]]",
+    "optional: eine Prise Gyrosgewürz",
+    "Frische [[w:Tomate|Tomate]]n oder [[w:Ketchup|Ketchup]]",
+    "1 [[w:Pfirsich|Pfirsich]], 1 [[w:Dessertbanane|Banane]]"
+   ]
+  },
+  {
+   "id": "wb_currysauce",
+   "name": "Currysauce",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "30g Butter",
+    "2EL Mehl",
+    "2EL Curry",
+    "400ml Flüssigkeit, z.B. Milch, Wasser oder Ananas-Saft"
+   ]
+  },
+  {
+   "id": "wb_dampfnudeln_bayerisch",
+   "name": "Dampfnudeln Bayerisch",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "500g Mehl",
+    "80g + 2 EL Zucker",
+    "20g frische Hefe (ein halber Würfel)",
+    "375ml Milch",
+    "150g weiche Butter",
+    "2 Eier",
+    "1 Prise Salz"
+   ]
+  },
+  {
+   "id": "wb_dinkelbrot",
+   "name": "Dinkelbrot",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "600&thinsp;g Dinkelmehl (Typ 1050)",
+    "200&thinsp;g Weizenmehl (Typ 1050)",
+    "175&thinsp;g Kernermischung (Sonnenblumenkerne, Kürbiskerne, Pinienkerne)",
+    "50&thinsp;g Leinsamen",
+    "3 TL Brotgewürzmischung (Koriander, Fenchel, Kümmel)",
+    "3 TL Salz",
+    "1 TL Honig",
+    "21&thinsp;g Frischhefe (typischerweise 1/2 Packung)",
+    "650&thinsp;ml lauwarmes Wasser"
+   ]
+  },
+  {
+   "id": "wb_boterkoek",
+   "name": "Boterkoek",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "Wikibooks Kochbuch (CC-BY-SA)",
+   "zutaten": [
+    "250 g echte Butter<ref>Man sollte dringend zu echter Butter greifen.</ref>",
+    "275 g Mehl",
+    "200 g feiner Zucker",
+    "1 Pkg Vanillezucker",
+    "etwas Salz",
+    "Für die Bräunung: etwas Milch oder versprudeltes Ei"
+   ]
   }
  ]
 }
