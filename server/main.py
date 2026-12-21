@@ -469,6 +469,10 @@ def match_food(name: str) -> dict | None:
             stem = t[:max(4, len(t) - 2)]
             if stem in cand_core:
                 score = max(score, 0.75)
+            # Katalogwort am Wortanfang: "butterschmalz" beginnt mit "butter"
+            for w in cand_core.split():
+                if len(w) >= 5 and t.startswith(w):
+                    score = max(score, 0.8)
         # Gleichstand? Dann bevorzugt den ähnlichsten Namen (Ratio)
         key = (score, ratio)
         if key > best_key:
