@@ -27,6 +27,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.asImageBitmap
+
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -185,6 +191,19 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context) {
         }
 
         Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("🔗 Datenbank teilen", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Zeig diesen QR-Code jemandem, der denselben Vorrat nutzen soll. " +
+                        "Die andere Person: Scan öffnen, QR-Code scannen, „Verbinden“ tippen — fertig, beide sehen dieselbe Datenbank.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                )
+                ShareQr(serverUrl)
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Über", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("LocalFoodInventory ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
@@ -196,5 +215,38 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context) {
                 )
             }
         }
+    }
+}
+
+
+/** QR-Code mit der Server-URL zum Teilen der Datenbank. */
+@Composable
+private fun ShareQr(url: String) {
+    val bmp = remember(url) {
+        runCatching {
+            val matrix = com.google.zxing.qrcode.QRCodeWriter().encode(
+                url, com.google.zxing.BarcodeFormat.QR_CODE, 480, 480,
+            )
+            val bm = android.graphics.Bitmap.createBitmap(480, 480, android.graphics.Bitmap.Config.ARGB_8888)
+            val pixels = IntArray(480 * 480)
+            for (y in 0 until 480) for (x in 0 until 480) {
+                pixels[y * 480 + x] = if (matrix[x, y]) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
+            }
+            bm.setPixels(pixels, 0, 480, 0, 0, 480, 480)
+            bm
+        }.getOrNull()
+    }
+    if (bmp != null) {
+        Image(
+            bitmap = bmp.asImageBitmap(),
+            contentDescription = "QR-Code für $url",
+            modifier = Modifier
+                .background(Color.White, RoundedCornerShape(8.dp))
+                .padding(8.dp)
+                .size(260.dp),
+        )
+        Text(url, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+    } else {
+        Text("QR-Code konnte nicht erstellt werden", color = Color.Gray)
     }
 }

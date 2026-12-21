@@ -148,6 +148,9 @@ private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
     var lastScanAt by remember { mutableStateOf(0L) }
     var torch by remember { mutableStateOf(false) }
     var mhd by remember { mutableStateOf<String?>(null) }
+    var shareUrl by remember { mutableStateOf<String?>(null) }
+    var shareStatus by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
@@ -157,6 +160,13 @@ private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
         lastCode = code
         lastScanAt = now
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (code.startsWith("http://") || code.startsWith("https://")) {
+            // Geteilter Datenbank-Code (QR-Code vom anderen Gerät)
+            shareUrl = code
+            shareStatus = null
+            product = null
+            return
+        }
         busy = true
         error = null
         added = false
@@ -174,7 +184,38 @@ private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
             return@Column
         }
         val p = product
-        if (p == null) {
+        if (shareUrl != null) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("🔗 Geteilte Datenbank erkannt", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(shareUrl!!, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Nach dem Verbinden nutzen beide Geräte dieselbe Vorrats-Datenbank.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray,
+                    )
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                shareStatus = "Verbinde …"
+                                Repo.saveServerUrl(context, shareUrl!!)
+                                val ok = runCatching { Repo.health() }.getOrDefault(false)
+                                if (ok) {
+                                    Repo.refreshFoods()
+                                    Repo.refreshItems()
+                                    Repo.refreshShopping()
+                                }
+                                shareStatus = if (ok) "✅ Verbunden — beide Geräte sehen jetzt dieselbe Datenbank!"
+                                else "Gespeichert, aber der Server antwortet nicht"
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Verbinden") }
+                    shareStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                    OutlinedButton(onClick = { shareUrl = null; lastCode = "" }) { Text("Abbrechen") }
+                }
+            }
+        } else if (p == null) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                 CameraBox(
                     barcodeEnabled = !busy,

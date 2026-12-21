@@ -1,33 +1,1108 @@
 {
-  "attribution": "Enthaelt Rezepte aus 'jibran137/rezepte' (MIT License, Copyright (c) 2026 rezepte contributors) sowie eigene Standardhauskatologe.",
-  "recipes": [
-    {"id": "apfelkuchen_versunken", "name": "Versunkener Apfelkuchen", "zeit_minuten": 75, "portionen": 8, "source": "jibran137/rezepte (MIT)", "zutaten": ["Äpfel", "Butter", "Zucker", "Eier", "Mehl", "Backpulver", "Vanillezucker", "Zitronenschale", "Salz", "Puderzucker"]},
-    {"id": "kartoffelsalat_oma", "name": "Omas Kartoffelsalat", "zeit_minuten": 40, "portionen": 4, "source": "jibran137/rezepte (MIT)", "zutaten": ["Kartoffeln", "Zwiebel", "Gewürzgurken", "Mayonnaise", "Senf", "Weißweinessig", "Petersilie", "Salz", "Pfeffer"]},
-    {"id": "linsensuppe_schwaebisch", "name": "Schwäbische Linsensuppe", "zeit_minuten": 60, "portionen": 4, "source": "jibran137/rezepte (MIT)", "zutaten": ["Tellerlinsen", "Karotten", "Sellerie", "Lauch", "Zwiebel", "Speck", "Gemüsebrühe", "Lorbeerblatt", "Rotweinessig", "Salz", "Pfeffer"]},
-    {"id": "kartoffelsuppe", "name": "Kartoffelsuppe", "zeit_minuten": 45, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Karotten", "Lauch", "Zwiebel", "Gemüsebrühe", "Sahne", "Petersilie", "Salz", "Pfeffer"]},
-    {"id": "pfannkuchen", "name": "Pfannkuchen", "zeit_minuten": 25, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Mehl", "Eier", "Milch", "Wasser", "Salz", "Butterschmalz"]},
-    {"id": "nudeln_tomatensoße", "name": "Nudeln mit Tomatensauce", "zeit_minuten": 25, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Spaghetti", "Dosentomaten", "Zwiebel", "Knoblauch", "Olivenöl", "Basilikum", "Salz", "Käse"]},
-    {"id": "rührei", "name": "Rührei", "zeit_minuten": 10, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Eier", "Milch", "Butter", "Schnittlauch", "Salz", "Pfeffer"]},
-    {"id": "kartoffelpüree", "name": "Kartoffelpüree", "zeit_minuten": 35, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Milch", "Butter", "Muskatnote", "Salz"]},
-    {"id": "reis_gemüse", "name": "Reis mit Ofengemüse", "zeit_minuten": 35, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Reis", "Tiefkühlgemüse", "Knoblauch", "Sojasauce", "Olivenöl"]},
-    {"id": "tomatensuppe_crem", "name": "Cremige Tomatensuppe", "zeit_minuten": 30, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Dosentomaten", "Gemüsebrühe", "Sahne", "Zwiebel", "Basilikum", "Salz", "Pfeffer"]},
-    {"id": "gurkensalat", "name": "Gurkensalat mit Dressing", "zeit_minuten": 15, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Gurken", "Schmand", "Essig", "Zucker", "Dill", "Salz"]},
-    {"id": "ofenkartoffeln_quark", "name": "Ofenkartoffeln mit Quark-Dip", "zeit_minuten": 60, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Speisequark", "Schnittlauch", "Salz", "Paprikapulver"]},
-    {"id": "hackbällchen_tomate", "name": "Hackbällchen in Tomatensauce", "zeit_minuten": 40, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Hackfleisch", "Semmelbrösel", "Eier", "Zwiebel", "Dosentomaten", "Knoblauch", "Salz", "Pfeffer"]},
-    {"id": "kartoffelgratin", "name": "Kartoffelgratin", "zeit_minuten": 80, "portionen": 6, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Sahne", "Milch", "Käse", "Zwiebel", "Muskatnote", "Salz", "Pfeffer"]},
-    {"id": "spinat_ei", "name": "Spinat mit Ei", "zeit_minuten": 20, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Tiefkühlspinat", "Eier", "Zwiebel", "Muskatnote", "Butter", "Salz"]},
-    {"id": "karottensuppe", "name": "Karottensuppe", "zeit_minuten": 40, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Karotten", "Zwiebel", "Gemüsebrühe", "Sahne", "Salz", "Pfeffer"]},
-    {"id": "zucchini_pfanne", "name": "Zucchini-Pfanne mit Feta", "zeit_minuten": 25, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Zucchini", "Zwiebel", "Knoblauch", "Feta", "Olivenöl", "Salz", "Pfeffer"]},
-    {"id": "ofengemüse", "name": "Buntes Ofengemüse", "zeit_minuten": 50, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Zucchini", "Paprika", "Rote Zwiebeln", "Olivenöl", "Kräuter", "Salz", "Pfeffer"]},
-    {"id": "nudelsalat", "name": "Nudelsalat mit Erbsen", "zeit_minuten": 30, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Nudeln", "Tiefkühlerbsen", "Mayonnaise", "Käse", "Zwiebel", "Salz", "Pfeffer"]},
-    {"id": "reispudding", "name": "Zimt-Reispudding", "zeit_minuten": 30, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Milch", "Reis", "Zucker", "Zimt", "Vanillezucker", "Butter"]},
-    {"id": "apfelpfannkuchen", "name": "Apfelpfannkuchen", "zeit_minuten": 30, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Äpfel", "Mehl", "Eier", "Milch", "Zucker", "Zimt", "Butterschmalz"]},
-    {"id": "gulaschsuppe", "name": "Gulaschsuppe", "zeit_minuten": 90, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Rindfleisch", "Zwiebeln", "Paprikapulver", "Gemüsebrühe", "Kartoffeln", "Karotten", "Salz", "Pfeffer"]},
-    {"id": "erbsensuppe", "name": "Erbsensuppe", "zeit_minuten": 30, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Tiefkühlerbsen", "Zwiebel", "Karotten", "Gemüsebrühe", "Speck", "Petersilie", "Salz", "Pfeffer"]},
-    {"id": "käsenudeln", "name": "Käse-Nudelauflauf schnell", "zeit_minuten": 25, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Makkaroni", "Käse", "Milch", "Butter", "Salz", "Pfeffer"]},
-    {"id": "ofenhähnchen_kartoffeln", "name": "Ofenhähnchen mit Kartoffeln", "zeit_minuten": 75, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Hähnchenschenkel", "Kartoffeln", "Knoblauch", "Olivenöl", "Rosmarin", "Salz", "Pfeffer"]},
-    {"id": "quark_dip", "name": "Kräuterquark-Dip", "zeit_minuten": 10, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Speisequark", "Schnittlauch", "Sahne", "Salz", "Pfeffer"]},
-    {"id": "bananenbrot", "name": "Bananenbrot", "zeit_minuten": 60, "portionen": 8, "source": "Hauskatalog", "zutaten": ["Bananen", "Mehl", "Eier", "Zucker", "Butter", "Backpulver", "Zimt"]},
-    {"id": "kartoffelchips_ofen", "name": "Ofen-Kartoffelecken", "zeit_minuten": 55, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Olivenöl", "Paprikapulver", "Knoblauch", "Salz", "Pfeffer"]}
-  ]
+ "attribution": "Enthaelt Rezepte aus 'jibran137/rezepte' (MIT License, Copyright (c) 2026 rezepte contributors) sowie eigene Standardhauskatologe.",
+ "recipes": [
+  {
+   "id": "apfelkuchen_versunken",
+   "name": "Versunkener Apfelkuchen",
+   "zeit_minuten": 75,
+   "portionen": 8,
+   "source": "jibran137/rezepte (MIT)",
+   "zutaten": [
+    "Äpfel",
+    "Butter",
+    "Zucker",
+    "Eier",
+    "Mehl",
+    "Backpulver",
+    "Vanillezucker",
+    "Zitronenschale",
+    "Salz",
+    "Puderzucker"
+   ]
+  },
+  {
+   "id": "kartoffelsalat_oma",
+   "name": "Omas Kartoffelsalat",
+   "zeit_minuten": 40,
+   "portionen": 4,
+   "source": "jibran137/rezepte (MIT)",
+   "zutaten": [
+    "Kartoffeln",
+    "Zwiebel",
+    "Gewürzgurken",
+    "Mayonnaise",
+    "Senf",
+    "Weißweinessig",
+    "Petersilie",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "linsensuppe_schwaebisch",
+   "name": "Schwäbische Linsensuppe",
+   "zeit_minuten": 60,
+   "portionen": 4,
+   "source": "jibran137/rezepte (MIT)",
+   "zutaten": [
+    "Tellerlinsen",
+    "Karotten",
+    "Sellerie",
+    "Lauch",
+    "Zwiebel",
+    "Speck",
+    "Gemüsebrühe",
+    "Lorbeerblatt",
+    "Rotweinessig",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "kartoffelsuppe",
+   "name": "Kartoffelsuppe",
+   "zeit_minuten": 45,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Kartoffeln",
+    "Karotten",
+    "Lauch",
+    "Zwiebel",
+    "Gemüsebrühe",
+    "Sahne",
+    "Petersilie",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "pfannkuchen",
+   "name": "Pfannkuchen",
+   "zeit_minuten": 25,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Mehl",
+    "Eier",
+    "Milch",
+    "Wasser",
+    "Salz",
+    "Butterschmalz"
+   ]
+  },
+  {
+   "id": "nudeln_tomatensoße",
+   "name": "Nudeln mit Tomatensauce",
+   "zeit_minuten": 25,
+   "portionen": 2,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Spaghetti",
+    "Dosentomaten",
+    "Zwiebel",
+    "Knoblauch",
+    "Olivenöl",
+    "Basilikum",
+    "Salz",
+    "Käse"
+   ]
+  },
+  {
+   "id": "rührei",
+   "name": "Rührei",
+   "zeit_minuten": 10,
+   "portionen": 2,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Eier",
+    "Milch",
+    "Butter",
+    "Schnittlauch",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "kartoffelpüree",
+   "name": "Kartoffelpüree",
+   "zeit_minuten": 35,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Kartoffeln",
+    "Milch",
+    "Butter",
+    "Muskatnote",
+    "Salz"
+   ]
+  },
+  {
+   "id": "reis_gemüse",
+   "name": "Reis mit Ofengemüse",
+   "zeit_minuten": 35,
+   "portionen": 2,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Reis",
+    "Tiefkühlgemüse",
+    "Knoblauch",
+    "Sojasauce",
+    "Olivenöl"
+   ]
+  },
+  {
+   "id": "tomatensuppe_crem",
+   "name": "Cremige Tomatensuppe",
+   "zeit_minuten": 30,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Dosentomaten",
+    "Gemüsebrühe",
+    "Sahne",
+    "Zwiebel",
+    "Basilikum",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "gurkensalat",
+   "name": "Gurkensalat mit Dressing",
+   "zeit_minuten": 15,
+   "portionen": 2,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Gurken",
+    "Schmand",
+    "Essig",
+    "Zucker",
+    "Dill",
+    "Salz"
+   ]
+  },
+  {
+   "id": "ofenkartoffeln_quark",
+   "name": "Ofenkartoffeln mit Quark-Dip",
+   "zeit_minuten": 60,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Kartoffeln",
+    "Speisequark",
+    "Schnittlauch",
+    "Salz",
+    "Paprikapulver"
+   ]
+  },
+  {
+   "id": "hackbällchen_tomate",
+   "name": "Hackbällchen in Tomatensauce",
+   "zeit_minuten": 40,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Hackfleisch",
+    "Semmelbrösel",
+    "Eier",
+    "Zwiebel",
+    "Dosentomaten",
+    "Knoblauch",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "kartoffelgratin",
+   "name": "Kartoffelgratin",
+   "zeit_minuten": 80,
+   "portionen": 6,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Kartoffeln",
+    "Sahne",
+    "Milch",
+    "Käse",
+    "Zwiebel",
+    "Muskatnote",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "spinat_ei",
+   "name": "Spinat mit Ei",
+   "zeit_minuten": 20,
+   "portionen": 2,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Tiefkühlspinat",
+    "Eier",
+    "Zwiebel",
+    "Muskatnote",
+    "Butter",
+    "Salz"
+   ]
+  },
+  {
+   "id": "karottensuppe",
+   "name": "Karottensuppe",
+   "zeit_minuten": 40,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Karotten",
+    "Zwiebel",
+    "Gemüsebrühe",
+    "Sahne",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "zucchini_pfanne",
+   "name": "Zucchini-Pfanne mit Feta",
+   "zeit_minuten": 25,
+   "portionen": 2,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Zucchini",
+    "Zwiebel",
+    "Knoblauch",
+    "Feta",
+    "Olivenöl",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "ofengemüse",
+   "name": "Buntes Ofengemüse",
+   "zeit_minuten": 50,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Kartoffeln",
+    "Zucchini",
+    "Paprika",
+    "Rote Zwiebeln",
+    "Olivenöl",
+    "Kräuter",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "nudelsalat",
+   "name": "Nudelsalat mit Erbsen",
+   "zeit_minuten": 30,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Nudeln",
+    "Tiefkühlerbsen",
+    "Mayonnaise",
+    "Käse",
+    "Zwiebel",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "reispudding",
+   "name": "Zimt-Reispudding",
+   "zeit_minuten": 30,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Milch",
+    "Reis",
+    "Zucker",
+    "Zimt",
+    "Vanillezucker",
+    "Butter"
+   ]
+  },
+  {
+   "id": "apfelpfannkuchen",
+   "name": "Apfelpfannkuchen",
+   "zeit_minuten": 30,
+   "portionen": 2,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Äpfel",
+    "Mehl",
+    "Eier",
+    "Milch",
+    "Zucker",
+    "Zimt",
+    "Butterschmalz"
+   ]
+  },
+  {
+   "id": "gulaschsuppe",
+   "name": "Gulaschsuppe",
+   "zeit_minuten": 90,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Rindfleisch",
+    "Zwiebeln",
+    "Paprikapulver",
+    "Gemüsebrühe",
+    "Kartoffeln",
+    "Karotten",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "erbsensuppe",
+   "name": "Erbsensuppe",
+   "zeit_minuten": 30,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Tiefkühlerbsen",
+    "Zwiebel",
+    "Karotten",
+    "Gemüsebrühe",
+    "Speck",
+    "Petersilie",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "käsenudeln",
+   "name": "Käse-Nudelauflauf schnell",
+   "zeit_minuten": 25,
+   "portionen": 2,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Makkaroni",
+    "Käse",
+    "Milch",
+    "Butter",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "ofenhähnchen_kartoffeln",
+   "name": "Ofenhähnchen mit Kartoffeln",
+   "zeit_minuten": 75,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Hähnchenschenkel",
+    "Kartoffeln",
+    "Knoblauch",
+    "Olivenöl",
+    "Rosmarin",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "quark_dip",
+   "name": "Kräuterquark-Dip",
+   "zeit_minuten": 10,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Speisequark",
+    "Schnittlauch",
+    "Sahne",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "bananenbrot",
+   "name": "Bananenbrot",
+   "zeit_minuten": 60,
+   "portionen": 8,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Bananen",
+    "Mehl",
+    "Eier",
+    "Zucker",
+    "Butter",
+    "Backpulver",
+    "Zimt"
+   ]
+  },
+  {
+   "id": "kartoffelchips_ofen",
+   "name": "Ofen-Kartoffelecken",
+   "zeit_minuten": 55,
+   "portionen": 4,
+   "source": "Hauskatalog",
+   "zutaten": [
+    "Kartoffeln",
+    "Olivenöl",
+    "Paprikapulver",
+    "Knoblauch",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "bolognese-vegan",
+   "name": "Bolognese vegan",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "2 Pkg. Beyond Meat",
+    "2 Melanzani",
+    "300 g Zwiebel",
+    "30 g Knoblauch",
+    "Stangensellerie",
+    "Karotten",
+    "250 ml Rotwein",
+    "200 g Champignons",
+    "2 Dosen Tomaten (à 400 g)",
+    "Tomatenmark",
+    "Misopaste",
+    "Sojasauce"
+   ]
+  },
+  {
+   "id": "bucatini-amatriciana",
+   "name": "Bucatini Amatriciana",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "200 g Pancetta",
+    "1 Knoblauchzehe, geviertelt",
+    "1 Zwiebel",
+    "Chilischoten",
+    "2 EL Tomatenmark",
+    "1 Dose Tomaten (San Marzano)",
+    "1/2 Bund Petersilie, glatt",
+    "2 EL Öl",
+    "Weißwein",
+    "Prise Zucker",
+    "Salz",
+    "Olivenöl",
+    "100 g Pecorino",
+    "Bucatini"
+   ]
+  },
+  {
+   "id": "buttermilchpancakes",
+   "name": "Buttermilchpancakes",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "500 ml Buttermilch",
+    "30 g Butter, geschmolzen",
+    "1 Ei"
+   ]
+  },
+  {
+   "id": "chili-vegan",
+   "name": "Chili Vegan",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "2 Dosen Kichererbsen (260 g abgetropft, 3 Dosen könnte man auch mal probieren)",
+    "5 Karotten",
+    "3 Stangen Sellerie",
+    "2 Zwiebeln",
+    "4 Knoblauchzehen (25 g)",
+    "2 Melanzani",
+    "15 g Cumin",
+    "10 g Paprikapulver",
+    "60 g Tomatenmark",
+    "4 TL Oregano",
+    "2 TL Thymian",
+    "10 g Kakao",
+    "20 g dunkle Schokolade",
+    "6 TL Sojasauce",
+    "2 TL Mugi Miso (3 waren echt ein bisserl viel)",
+    "2 Spritzer Chipotle (mehr nicht, sonst merken die Kinder, dass es scharf wird)",
+    "1 Flasche Passata",
+    "Suppenwürze"
+   ]
+  },
+  {
+   "id": "dal-makhani",
+   "name": "Dal Makhani",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "1 Zwiebel",
+    "2 Knoblauchzehen, gerieben",
+    "20 g Ingwer, gerieben",
+    "1,5 EL Currypaste",
+    "2 kleine Karotten",
+    "300 g Linsen",
+    "1 Dose Tomaten (400 ml)",
+    "500 ml Kokosmilch",
+    "500 ml Gemüsebrühe",
+    "1 Süßkartoffel, gewürfelt"
+   ]
+  },
+  {
+   "id": "fesenjan",
+   "name": "Fesenjan",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "4 g Kurkuma",
+    "4 g Cumin",
+    "4 g Zimt",
+    "10 g Tomatenmark",
+    "1 Zimtstange",
+    "200 g Walnüsse",
+    "30 g Granatapfelsirup",
+    "Gemüsebrühe",
+    "300 g Zwiebel, fein gehackt",
+    "4 Knoblauchzehen"
+   ]
+  },
+  {
+   "id": "french-toast",
+   "name": "French Toast",
+   "zeit_minuten": 0,
+   "portionen": 10,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "400 ml Milch",
+    "5 Eier",
+    "Zimt",
+    "Muskatnuss",
+    "Prise Salz",
+    "1 EL Zucker",
+    "Butter für die Pfanne",
+    "10 Scheiben Toast, groß"
+   ]
+  },
+  {
+   "id": "frucht-muffins",
+   "name": "Frucht-Muffins",
+   "zeit_minuten": 0,
+   "portionen": 12,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "160 g glattes Mehl (W 700 / Type 550)",
+    "2 TL Weinsteinbackpulver",
+    "1/8 TL Salz",
+    "70 g gemahlene Mandeln",
+    "3 EL Hafer- oder Dinkelflocken (20 g)",
+    "140 g brauner Zucker",
+    "1 TL Vanillezucker",
+    "1/3 TL Zimt, gemahlen",
+    "1/8 TL Muskatnuss, gerieben"
+   ]
+  },
+  {
+   "id": "granola",
+   "name": "Granola",
+   "zeit_minuten": 0,
+   "portionen": 15,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "3 EL Kokosöl, zerlassen",
+    "140 ml Ahornsirup oder flüssiger Honig",
+    "1 TL Vanillepaste (oder Mark von 1/2 Vanilleschote)",
+    "1 TL Mandelextrakt",
+    "300 g Haferflocken",
+    "100 g Sonnenblumenkerne",
+    "100 g Mandelblättchen",
+    "100 g Trockenfrüchte (Cranberries, Blaubeeren, Rosinen)"
+   ]
+  },
+  {
+   "id": "griessauflauf",
+   "name": "Grießauflauf",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "500 ml Milch",
+    "1 Prise Salz",
+    "125 g Grieß",
+    "40 g Butter",
+    "Vanilleschote",
+    "1 TL Backpulver",
+    "2 Eier",
+    "500 g Obst (meist Apfel und Birne)",
+    "2 EL Ahornsirup"
+   ]
+  },
+  {
+   "id": "gruetze",
+   "name": "Grütze",
+   "zeit_minuten": 0,
+   "portionen": 1,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "75 g Haferflocken",
+    "1 Banane",
+    "Prise Salz",
+    "1 TL Mandelmus oder Erdnussbutter"
+   ]
+  },
+  {
+   "id": "hollandaise",
+   "name": "Sauce Hollandaise",
+   "zeit_minuten": 0,
+   "portionen": 2,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "1 - 2 Dotter (etwa 35 g)",
+    "5 g Zitronensaft",
+    "5 g Wasser",
+    "2 g Salz",
+    "Butter (Menge fehlt im Original)"
+   ]
+  },
+  {
+   "id": "hollerroester-mit-rahmdalken",
+   "name": "Hollerröster mit Rahmdalken",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "500 g Hollerbeeren, geputzt und gerebelt",
+    "100 g Gelierzucker (1:1)",
+    "4 EL Wasser",
+    "2 cl schwarzer Johannisbeerlikör (Crème de Cassis)",
+    "evtl. 1 Spritzer Zitronensaft"
+   ]
+  },
+  {
+   "id": "kaninchen-in-rotwein",
+   "name": "Kaninchen in Rotwein und Rinderconsommé",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "1 Kaninchen, in Stücke geteilt",
+    "Salz",
+    "schwarzer Pfeffer",
+    "Speckfett zum Braten",
+    "1 Dose Rinderconsommé",
+    "Rotwein (Burgunder), gleiche Menge wie die Consommé",
+    "3 - 4 Lorbeerblätter"
+   ]
+  },
+  {
+   "id": "klare-gemuesesuppe",
+   "name": "Klare Gemüsesuppe",
+   "zeit_minuten": 0,
+   "portionen": 3,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "3 Zwiebeln",
+    "1 Knoblauchzehe",
+    "3 Karotten",
+    "3 Gelbe Rüben",
+    "3 Stangen Sellerie",
+    "1 Stange Lauch",
+    "evtl. 3 reife Paradeiser",
+    "2 Zweige Thymian",
+    "einige Petersilienstängel",
+    "2 Lorbeerblätter, gebrochen",
+    "10 weiße Pfefferkörner",
+    "3 Pimentkörner",
+    "2 EL Salz",
+    "ca. 4 l Wasser"
+   ]
+  },
+  {
+   "id": "linsenauflauf",
+   "name": "Linsenauflauf mit Rösti-Haube",
+   "zeit_minuten": 0,
+   "portionen": 2,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "1 rote Zwiebel",
+    "1 Pkg. braune Linsen",
+    "1 Karotte",
+    "4 g Gemüsebrühe (Pulver)",
+    "100 ml Wasser, heiß",
+    "1 Knoblauchzehe",
+    "1 EL Öl",
+    "10 g Butter",
+    "400 g festkochende Kartoffeln",
+    "150 g Schmand",
+    "2 g Gewürzmischung (Muskat)",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "miso-baked-beans",
+   "name": "Miso Baked Beans",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "2 Dosen weiße Bohnen (à 480 g abgetropft)",
+    "2 Dosen Wachtelbohnen (à 240 g abgetropft)",
+    "250 g Zwiebel",
+    "80 g Ahornsirup",
+    "40 g Apfelessig",
+    "30 g Mugi Miso",
+    "5 g Paprikapulver, geräuchert",
+    "15 g Senf",
+    "40 g Sojasauce",
+    "20 g Knoblauch, gepresst",
+    "4 Spritzer Worcestershire Sauce",
+    "1 Dose Tomatenpolpa",
+    "1 kleines Bier (0,33 l)"
+   ]
+  },
+  {
+   "id": "mohnnudeln",
+   "name": "Mohnnudeln",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "600 g Erdäpfel, gekocht",
+    "1 Ei",
+    "100 g Vollkornmehl",
+    "100 g Mehl, glatt/universal",
+    "100 g Grieß",
+    "60 g Butter oder Flora (gleich rausnehmen, damit sie weich wird)",
+    "Prise Salz"
+   ]
+  },
+  {
+   "id": "mushroom-broth",
+   "name": "Mushroom Broth",
+   "zeit_minuten": 0,
+   "portionen": 3,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "1 EL Olivenöl",
+    "2 Zwiebeln",
+    "Lauch",
+    "Karotten, Gelbe Rüben oder Pastinaken",
+    "Stangensellerie oder Knollensellerie",
+    "500 g Champignons",
+    "6 Knoblauchzehen",
+    "6 Zweige Thymian",
+    "8 Petersilstängel oder Petersilienwurzeln",
+    "2 Lorbeerblätter",
+    "4 Pimentkörner",
+    "20 Pfefferkörner, schwarz",
+    "1 EL Mugi Miso",
+    "4 l Wasser",
+    "Salz nach Geschmack"
+   ]
+  },
+  {
+   "id": "ofengemuese-suesskartoffel-rote-ruebe",
+   "name": "Ofengemüse mit Süßkartoffel, Roter Rübe, Kichererbsen und Feta",
+   "zeit_minuten": 0,
+   "portionen": 3,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "2 EL Olivenöl",
+    "3 gehäufte TL Baharat (oder indische Gewürze, Räucherpaprika)",
+    "1 TL Meersalzflocken",
+    "3 Knoblauchzehen, fein gerieben",
+    "600 g Süßkartoffeln, in 1,5 cm dicken Halbmonden",
+    "450 g Rote Rüben, geschält, in 1,5 cm Spalten",
+    "1 Dose Kichererbsen (400 g), abgetropft",
+    "1 rote Zwiebel, sehr fein geschnitten",
+    "1 Zitrone, Saft",
+    "1/2 TL Meersalz",
+    "200 g Feta, zerbröselt",
+    "25 g Koriander, grob gehackt",
+    "griechisches Joghurt zum Servieren"
+   ]
+  },
+  {
+   "id": "overnight-oats",
+   "name": "Overnight Oats",
+   "zeit_minuten": 0,
+   "portionen": 1,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "50 g Haferflocken",
+    "13 g Erdnusspulver (powdered peanuts)",
+    "15 g Proteinpulver",
+    "150 g Joghurt",
+    "100 g Wasser",
+    "20 g Walnüsse",
+    "1 Banane"
+   ]
+  },
+  {
+   "id": "palatschinken",
+   "name": "Palatschinken",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "400 g Mehl",
+    "750 g Hafermilch",
+    "200 g Fake-Ei (oder 3 Eier)",
+    "Prise Salz"
+   ]
+  },
+  {
+   "id": "pita",
+   "name": "Pita",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "20 g frische Hefe",
+    "280 ml Wasser, lauwarm",
+    "450 g Mehl",
+    "1 TL Salz",
+    "2 TL Zucker",
+    "3 EL Olivenöl"
+   ]
+  },
+  {
+   "id": "protein-shake",
+   "name": "Protein Shake",
+   "zeit_minuten": 0,
+   "portionen": 1,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "25 g Mandeln, gerieben",
+    "30 g Erbsenprotein",
+    "15 g Leinsamen",
+    "3 g Kakao (1 kleiner Löffel)",
+    "1 g Glycin (1 Messlöffel)",
+    "3 g Kreatin (4 Messlöffel)"
+   ]
+  },
+  {
+   "id": "puttanesca",
+   "name": "Puttanesca",
+   "zeit_minuten": 0,
+   "portionen": 2,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "1 Dose Tomaten (San Marzano)",
+    "Sardinen in Salz (idealerweise)",
+    "1 Handvoll Kapern",
+    "Chili",
+    "Knoblauch",
+    "Olivenöl",
+    "Käse",
+    "Petersilie",
+    "Spaghetti oder Linguine"
+   ]
+  },
+  {
+   "id": "reis",
+   "name": "Reis",
+   "zeit_minuten": 0,
+   "portionen": 1,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "100 g Reis",
+    "155 g Wasser"
+   ]
+  },
+  {
+   "id": "rote-linsensuppe",
+   "name": "Rote Linsensuppe",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "2 EL Olivenöl",
+    "1 Zwiebel, gewürfelt",
+    "1 Karotte, gewürfelt",
+    "1 kleine Kartoffel, gewürfelt",
+    "1 EL Tomatenmark (oder Paprikamark)",
+    "1 TL Kreuzkümmel, gemahlen",
+    "250 g rote Linsen",
+    "1,2 l Gemüsebrühe",
+    "1 TL Salz",
+    "1 EL Apfelessig oder Weinessig"
+   ]
+  },
+  {
+   "id": "rotkraut",
+   "name": "Rotkraut",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "1 kg Rotkraut",
+    "50 g Butterschmalz",
+    "1 Zwiebel",
+    "2 Äpfel",
+    "2 EL Essig",
+    "1/4 l Gemüsesuppe",
+    "Salz",
+    "1 Lorbeerblatt",
+    "1 EL Zucker",
+    "1 Zimtstange",
+    "250 ml Rotwein",
+    "4 EL Preiselbeeren"
+   ]
+  },
+  {
+   "id": "selleriepesto",
+   "name": "Selleriepesto",
+   "zeit_minuten": 0,
+   "portionen": 2,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "80 g Selleriegrün",
+    "140 g Olivenöl",
+    "40 g Walnüsse, geröstet & gerieben",
+    "40 g Mandeln, geröstet & gerieben",
+    "40 g rote Zwiebel, fein gewürfelt",
+    "2 Knoblauchzehen (nicht zu große, sonst nur eine)",
+    "70 g Parmesan, gerieben",
+    "Salz",
+    "Pfeffer"
+   ]
+  },
+  {
+   "id": "sugarfree-baked-beans",
+   "name": "Sugarfree Baked Beans",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "2 Dosen weiße Bohnen (à 480 g abgetropft)",
+    "2 Dosen Wachtelbohnen (à 240 g abgetropft)",
+    "250 g Karotte",
+    "250 g Zwiebel",
+    "20 g Apfelessig (war doppelt so viel, aber das passt nicht)",
+    "10 g Mugi Miso",
+    "5 g Paprikapulver, geräuchert",
+    "15 g Senf",
+    "20 g Sojasauce",
+    "20 g Tomatenmark",
+    "15 g Knoblauch, gepresst",
+    "4 Spritzer Worcestershire Sauce",
+    "1 Dose Tomatenpolpa (800 g)",
+    "1 kleines Bier (0,33 l)"
+   ]
+  },
+  {
+   "id": "superveggie",
+   "name": "Superveggie",
+   "zeit_minuten": 0,
+   "portionen": 1,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "50 g schwarze Linsen",
+    "250 g Brokkoli",
+    "150 g Karfiol",
+    "75 g Shiitake",
+    "3 g Ingwer",
+    "1 Knoblauchzehe",
+    "5 g Cumin",
+    "3 g Kurkuma",
+    "5 g Paprika, geräuchert",
+    "2 g Orangenpfeffer (oder einfach Pfeffer nach Geschmack)",
+    "1 EL Apfelessig",
+    "1/2 Limette"
+   ]
+  },
+  {
+   "id": "tiramisu",
+   "name": "Tiramisu",
+   "zeit_minuten": 0,
+   "portionen": 6,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "500 g Mascarpone",
+    "5 Eier",
+    "Zucker",
+    "Biskotten",
+    "2 doppelte Espresso"
+   ]
+  },
+  {
+   "id": "topfennockerln",
+   "name": "Topfennockerln",
+   "zeit_minuten": 0,
+   "portionen": 2,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "250 g Topfen (mager oder normal)",
+    "4 EL zerlassene Butter (40 g)",
+    "1 Ei (M)",
+    "2 gehäufte EL Mehl, universal (24 g)",
+    "1 EL feiner Weizengrieß (10 g)",
+    "1/3 TL Salz"
+   ]
+  },
+  {
+   "id": "vegane-bratensauce",
+   "name": "Vegane Bratensauce",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "1 EL vegane Butter, Margarine oder Öl",
+    "1 Zwiebel, fein gewürfelt",
+    "150 g Champignons, fein gewürfelt",
+    "1 Karotte, fein gewürfelt",
+    "1 Zehe Knoblauch, gehackt",
+    "1 EL brauner Zucker oder Ahornsirup",
+    "1 EL Tomatenmark",
+    "1 EL Mehl",
+    "60 ml Rotwein",
+    "1 EL Rotweinessig oder Balsamico",
+    "1 EL Sojasauce",
+    "300 ml Gemüsebrühe",
+    "1 TL Senf",
+    "1 Zweig Thymian",
+    "1 Lorbeerblatt",
+    "1/2 TL Pfeffer (oder nach Geschmack)",
+    "Prise Salz"
+   ]
+  },
+  {
+   "id": "vegane-erdaepfelknoedel",
+   "name": "Vegane Erdäpfelknödel mit Sauerkraut",
+   "zeit_minuten": 0,
+   "portionen": 4,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "500 g Erdäpfel, mehlig",
+    "100 g Mehl, glatt",
+    "50 g Grieß",
+    "1 Ei"
+   ]
+  },
+  {
+   "id": "vegane-overnight-oats",
+   "name": "Vegane Overnight Oats",
+   "zeit_minuten": 0,
+   "portionen": 1,
+   "source": "nasmorn/recipes (Zutatenliste, Fakten)",
+   "zutaten": [
+    "85 g Haferflocken",
+    "20 g Proteinpulver",
+    "10 g Chiasamen",
+    "10 g Leinsamen",
+    "20 g Sonnenblumenkerne",
+    "100 g Heidelbeeren",
+    "100 g Banane",
+    "100 g Sojajoghurt",
+    "140 g Hafermilch",
+    "Zimt"
+   ]
+  }
+ ]
 }
