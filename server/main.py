@@ -31,6 +31,7 @@ PHOTO_DIR = DATA_DIR / "photos"
 PHOTO_DIR.mkdir(exist_ok=True)
 DB_PATH = DATA_DIR / "lfi.db"
 FOODS_FILE = Path(__file__).parent / "foods.json"
+RECIPES_FILE = Path(__file__).parent / "recipes.json"
 
 STRATA_URL = os.environ.get("STRATA_URL", "http://host.docker.internal:47831/v1")
 STRATA_MODEL = os.environ.get("STRATA_MODEL", "qwen4-35b-a3b-ud-q4_k_xl")
@@ -621,6 +622,52 @@ async def weekly_plan():
     for tag in plan:
         tag["fehlend"] = [z for z in tag.get("zutaten", []) if not _ingredient_in_stock(z)]
     return {"plan": plan}
+
+
+# ---------- Rezept-Basis-Matching (offene Rezept-Sammlung) ----------
+_RECIPES_DATA = json.loads(RECIPES_FILE.read_text(encoding="utf-8"))
+RECIPES: list[dict] = _RECIPES_DATA["recipes"]
+
+
+def _ingredient_in_stock_names(ing: str, names: list[str]) -> bool:
+    n0 = re.sub(r"[^a-zäöüß ]", "", ing.lower()).strip()
+    if not n0:
+        return True
+    tokens = [t for t in n0.split() if len(t) >= 4]
+    for name in names:
+        if not name:
+            continue
+        # Ganze-Wörter in eine Richtung oder umgekehrt
+        if re.search(rf"(?<![a-zäöüß]){re.escape(name)}(?![a-zäöüß])", n0) or \
+           re.search(rf"(?<![a-zäöüß]){re.escape(n0)}(?![a-zäöüß])", name):
+            return True
+        # Stamm-Überlappung: "festkochende kartoffeln" ~ "kartoffeln"
+        for t in tokens:
+            stem = t[:max(4, len(t) - 2)]
+            if stem in name:
+                return True
+    return False
+
+
+@app.get("/api/recipe_matches")
+def recipe_matches(limit: int = Query(12, ge=1, le=30)):
+    with _db_lock, db() as conn:
+        names = [r["name"].lower() for r in conn.execute("SELECT name FROM items").fetchall()]
+    if not names:
+        raise HTTPException(400, "Kein Vorrat vorhanden – lege zuerst Artikel an.")
+    results = []
+    for rec in RECIPES:
+        have, missing = 0, []
+        for z in rec["zutaten"]:
+            if _ingredient_in_stock_names(z, names):
+                have += 1
+            else:
+                missing.append(z)
+        score = have / max(1, len(rec["zutaten"]))
+        if score >= 0.34:
+            results.append({**rec, "vorhanden": have, "fehlend": missing, "score": round(score, 2)})
+    results.sort(key=lambda r: (-r["score"], len(r["fehlend"])))
+    return {"rezepte": results[:limit], "attribution": _RECIPES_DATA.get("attribution", "")}
 
 
 if __name__ == "__main__":

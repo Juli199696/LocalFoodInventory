@@ -92,3 +92,9 @@ adb shell monkey -p de.juli1.localfoodinventory 1   # App starten
 | GET | `/api/barcode/{code}` | OpenFoodFacts-Lookup |
 | GET | `/api/foods/{id}/photo` | Produktfoto (OFF-Cache) |
 | POST | `/api/scan` | Bildupload → LLM-Vision-Analyse |
+
+## Datenquellen & Lizenzen
+
+- **Rezepte (`server/recipes.json`)**: enthält Rezepte aus [jibran137/rezepte](https://github.com/jibran137/rezepte) — **MIT License**, Copyright (c) 2026 rezepte contributors — sowie einen eigenen Hauskatalog mit Standardrezepten. Der Server gleicht deinen Vorrat offline gegen diese Sammlung ab (`/api/recipe_matches`).
+- **Lebensmittel-Photos/Namen**: Open Food Facts (ODbL/Datenbank), [world.openfoodfacts.org](https://world.openfoodfacts.org).
+- Optional als Online-Ergänzung geeignet: **TheMealDB** (frei nutzbare Rezept-API ohne Signup), öffentliche Kochbücher auf [Project Gutenberg](https://www.gutenberg.org/ebooks/63883) (Public Domain).

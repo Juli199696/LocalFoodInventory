@@ -50,6 +50,8 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
             runCatching {
                 if (m == "recipes") {
                     recipes = Repo.getRecipes().rezepte
+                } else if (m == "base") {
+                    recipes = Repo.getRecipeMatches().rezepte
                 } else {
                     plan = Repo.getWeeklyPlan().plan
                 }
@@ -76,13 +78,24 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
                 onClick = { mode = "week" },
                 label = { Text("📅 Wochenplan") },
             )
+            FilterChip(
+                selected = mode == "base",
+                onClick = { mode = "base" },
+                label = { Text("📚 Vorrats-Matching") },
+            )
         }
         Button(
             onClick = { load(mode) },
             enabled = !loading,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (mode == "recipes") "🍳 Rezeptvorschläge holen" else "📅 Wochenplan erstellen")
+            Text(
+                when (mode) {
+                    "recipes" -> "🍳 Rezeptvorschläge holen"
+                    "week" -> "📅 Wochenplan erstellen"
+                    else -> "📚 Vorrat mit Rezeptbuch abgleichen"
+                },
+            )
         }
 
         if (loading) {
@@ -105,7 +118,7 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (mode == "recipes") {
+            if (mode == "recipes" || mode == "base") {
                 items(recipes) { rec -> RecipeCard(rec) }
             } else {
                 items(plan) { day -> DayCard(day) }

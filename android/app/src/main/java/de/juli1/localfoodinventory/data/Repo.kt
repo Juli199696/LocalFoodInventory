@@ -140,6 +140,10 @@ object Repo {
         Api.json.decodeFromString(Api.get("/api/weekly_plan"))
     }
 
+    suspend fun getRecipeMatches(): RecipeResult = api {
+        Api.json.decodeFromString(Api.get("/api/recipe_matches"))
+    }
+
     /** Foto-URL eines Katalogartikels (oder leer, wenn noch keines gecacht ist). */
     fun foodPhotoUrl(foodId: String?): String {
         if (foodId == null) return ""

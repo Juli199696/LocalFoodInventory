@@ -1,0 +1,33 @@
+{
+  "attribution": "Enthaelt Rezepte aus 'jibran137/rezepte' (MIT License, Copyright (c) 2026 rezepte contributors) sowie eigene Standardhauskatologe.",
+  "recipes": [
+    {"id": "apfelkuchen_versunken", "name": "Versunkener Apfelkuchen", "zeit_minuten": 75, "portionen": 8, "source": "jibran137/rezepte (MIT)", "zutaten": ["Äpfel", "Butter", "Zucker", "Eier", "Mehl", "Backpulver", "Vanillezucker", "Zitronenschale", "Salz", "Puderzucker"]},
+    {"id": "kartoffelsalat_oma", "name": "Omas Kartoffelsalat", "zeit_minuten": 40, "portionen": 4, "source": "jibran137/rezepte (MIT)", "zutaten": ["Kartoffeln", "Zwiebel", "Gewürzgurken", "Mayonnaise", "Senf", "Weißweinessig", "Petersilie", "Salz", "Pfeffer"]},
+    {"id": "linsensuppe_schwaebisch", "name": "Schwäbische Linsensuppe", "zeit_minuten": 60, "portionen": 4, "source": "jibran137/rezepte (MIT)", "zutaten": ["Tellerlinsen", "Karotten", "Sellerie", "Lauch", "Zwiebel", "Speck", "Gemüsebrühe", "Lorbeerblatt", "Rotweinessig", "Salz", "Pfeffer"]},
+    {"id": "kartoffelsuppe", "name": "Kartoffelsuppe", "zeit_minuten": 45, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Karotten", "Lauch", "Zwiebel", "Gemüsebrühe", "Sahne", "Petersilie", "Salz", "Pfeffer"]},
+    {"id": "pfannkuchen", "name": "Pfannkuchen", "zeit_minuten": 25, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Mehl", "Eier", "Milch", "Wasser", "Salz", "Butterschmalz"]},
+    {"id": "nudeln_tomatensoße", "name": "Nudeln mit Tomatensauce", "zeit_minuten": 25, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Spaghetti", "Dosentomaten", "Zwiebel", "Knoblauch", "Olivenöl", "Basilikum", "Salz", "Käse"]},
+    {"id": "rührei", "name": "Rührei", "zeit_minuten": 10, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Eier", "Milch", "Butter", "Schnittlauch", "Salz", "Pfeffer"]},
+    {"id": "kartoffelpüree", "name": "Kartoffelpüree", "zeit_minuten": 35, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Milch", "Butter", "Muskatnote", "Salz"]},
+    {"id": "reis_gemüse", "name": "Reis mit Ofengemüse", "zeit_minuten": 35, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Reis", "Tiefkühlgemüse", "Knoblauch", "Sojasauce", "Olivenöl"]},
+    {"id": "tomatensuppe_crem", "name": "Cremige Tomatensuppe", "zeit_minuten": 30, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Dosentomaten", "Gemüsebrühe", "Sahne", "Zwiebel", "Basilikum", "Salz", "Pfeffer"]},
+    {"id": "gurkensalat", "name": "Gurkensalat mit Dressing", "zeit_minuten": 15, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Gurken", "Schmand", "Essig", "Zucker", "Dill", "Salz"]},
+    {"id": "ofenkartoffeln_quark", "name": "Ofenkartoffeln mit Quark-Dip", "zeit_minuten": 60, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Speisequark", "Schnittlauch", "Salz", "Paprikapulver"]},
+    {"id": "hackbällchen_tomate", "name": "Hackbällchen in Tomatensauce", "zeit_minuten": 40, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Hackfleisch", "Semmelbrösel", "Eier", "Zwiebel", "Dosentomaten", "Knoblauch", "Salz", "Pfeffer"]},
+    {"id": "kartoffelgratin", "name": "Kartoffelgratin", "zeit_minuten": 80, "portionen": 6, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Sahne", "Milch", "Käse", "Zwiebel", "Muskatnote", "Salz", "Pfeffer"]},
+    {"id": "spinat_ei", "name": "Spinat mit Ei", "zeit_minuten": 20, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Tiefkühlspinat", "Eier", "Zwiebel", "Muskatnote", "Butter", "Salz"]},
+    {"id": "karottensuppe", "name": "Karottensuppe", "zeit_minuten": 40, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Karotten", "Zwiebel", "Gemüsebrühe", "Sahne", "Salz", "Pfeffer"]},
+    {"id": "zucchini_pfanne", "name": "Zucchini-Pfanne mit Feta", "zeit_minuten": 25, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Zucchini", "Zwiebel", "Knoblauch", "Feta", "Olivenöl", "Salz", "Pfeffer"]},
+    {"id": "ofengemüse", "name": "Buntes Ofengemüse", "zeit_minuten": 50, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Zucchini", "Paprika", "Rote Zwiebeln", "Olivenöl", "Kräuter", "Salz", "Pfeffer"]},
+    {"id": "nudelsalat", "name": "Nudelsalat mit Erbsen", "zeit_minuten": 30, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Nudeln", "Tiefkühlerbsen", "Mayonnaise", "Käse", "Zwiebel", "Salz", "Pfeffer"]},
+    {"id": "reispudding", "name": "Zimt-Reispudding", "zeit_minuten": 30, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Milch", "Reis", "Zucker", "Zimt", "Vanillezucker", "Butter"]},
+    {"id": "apfelpfannkuchen", "name": "Apfelpfannkuchen", "zeit_minuten": 30, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Äpfel", "Mehl", "Eier", "Milch", "Zucker", "Zimt", "Butterschmalz"]},
+    {"id": "gulaschsuppe", "name": "Gulaschsuppe", "zeit_minuten": 90, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Rindfleisch", "Zwiebeln", "Paprikapulver", "Gemüsebrühe", "Kartoffeln", "Karotten", "Salz", "Pfeffer"]},
+    {"id": "erbsensuppe", "name": "Erbsensuppe", "zeit_minuten": 30, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Tiefkühlerbsen", "Zwiebel", "Karotten", "Gemüsebrühe", "Speck", "Petersilie", "Salz", "Pfeffer"]},
+    {"id": "käsenudeln", "name": "Käse-Nudelauflauf schnell", "zeit_minuten": 25, "portionen": 2, "source": "Hauskatalog", "zutaten": ["Makkaroni", "Käse", "Milch", "Butter", "Salz", "Pfeffer"]},
+    {"id": "ofenhähnchen_kartoffeln", "name": "Ofenhähnchen mit Kartoffeln", "zeit_minuten": 75, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Hähnchenschenkel", "Kartoffeln", "Knoblauch", "Olivenöl", "Rosmarin", "Salz", "Pfeffer"]},
+    {"id": "quark_dip", "name": "Kräuterquark-Dip", "zeit_minuten": 10, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Speisequark", "Schnittlauch", "Sahne", "Salz", "Pfeffer"]},
+    {"id": "bananenbrot", "name": "Bananenbrot", "zeit_minuten": 60, "portionen": 8, "source": "Hauskatalog", "zutaten": ["Bananen", "Mehl", "Eier", "Zucker", "Butter", "Backpulver", "Zimt"]},
+    {"id": "kartoffelchips_ofen", "name": "Ofen-Kartoffelecken", "zeit_minuten": 55, "portionen": 4, "source": "Hauskatalog", "zutaten": ["Kartoffeln", "Olivenöl", "Paprikapulver", "Knoblauch", "Salz", "Pfeffer"]}
+  ]
+}
