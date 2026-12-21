@@ -5,6 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import coil.compose.AsyncImage
+import de.juli1.localfoodinventory.net.Api
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -103,20 +109,43 @@ fun OverviewScreen(modifier: Modifier = Modifier) {
                 ) {
                     items.sortedBy { it.name.lowercase() }.forEach { it ->
                         Card(
-                            Modifier.clickable { actionItem = it },
+                            Modifier.width(96.dp).clickable { actionItem = it },
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             ),
                         ) {
-                            Row(
-                                Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            Column(
+                                Modifier.padding(6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                Text(it.emoji, fontSize = 16.sp)
-                                Spacer(Modifier.width(6.dp))
+                                val url = photoUrl(it)
+                                if (url.isNotBlank()) {
+                                    AsyncImage(
+                                        model = url,
+                                        contentDescription = it.name,
+                                        modifier = Modifier.size(56.dp),
+                                        contentScale = ContentScale.Fit,
+                                    )
+                                } else {
+                                    Text(
+                                        it.emoji,
+                                        fontSize = 28.sp,
+                                        modifier = Modifier.size(56.dp),
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                                Spacer(Modifier.height(4.dp))
                                 Text(
-                                    "${it.name} · ${it.quantity.toInt()} ${it.unit}",
-                                    style = MaterialTheme.typography.labelMedium,
+                                    it.name,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center,
+                                )
+                                Text(
+                                    "${it.quantity.toInt()} ${it.unit}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.Gray,
                                 )
                             }
                         }
@@ -178,4 +207,12 @@ private fun ItemRow(item: Item, onClick: () -> Unit) {
             Text(daysLabel, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = FontWeight.Bold)
         }
     }
+}
+
+/** Foto-URL eines Artikels: eigenes Foto (Barcode) oder Katalog-Photo, sonst leer. */
+private fun photoUrl(item: Item): String {
+    if (item.photo.isNotBlank()) {
+        return if (item.photo.startsWith("http")) item.photo else Api.absolute(item.photo)
+    }
+    return Repo.foodPhotoUrl(item.foodId)
 }
