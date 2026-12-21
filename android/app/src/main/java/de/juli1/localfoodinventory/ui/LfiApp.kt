@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ private enum class Tab(val label: String, val icon: androidx.compose.ui.graphics
     OVERVIEW("Übersicht", Icons.Filled.Dashboard),
     FRIDGE("Kühlschrank", Icons.Filled.AcUnit),
     PANTRY("Lager", Icons.Filled.Inventory2),
+    SHOPPING("Einkauf", Icons.Filled.ShoppingCart),
     SCAN("Scan", Icons.Filled.PhotoCamera),
     SETTINGS("Mehr", Icons.Filled.Settings),
 }
@@ -56,6 +58,7 @@ fun LfiApp(activity: ComponentActivity) {
             Repo.loadServerUrl(activity)
             runCatching { Repo.refreshFoods() }
             runCatching { Repo.refreshItems() }
+            runCatching { Repo.refreshShopping() }
         }
 
         val content: @Composable (Modifier) -> Unit = { modifier ->
@@ -63,6 +66,7 @@ fun LfiApp(activity: ComponentActivity) {
                 Tab.OVERVIEW -> OverviewScreen(modifier)
                 Tab.FRIDGE -> InventoryScreen("fridge", modifier, activity)
                 Tab.PANTRY -> InventoryScreen("pantry", modifier, activity)
+                Tab.SHOPPING -> ShoppingScreen(modifier)
                 Tab.SCAN -> ScanScreen(modifier)
                 Tab.SETTINGS -> SettingsScreen(modifier, activity)
             }

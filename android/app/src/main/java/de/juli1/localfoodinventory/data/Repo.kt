@@ -22,6 +22,9 @@ object Repo {
     private val _items = MutableStateFlow<List<Item>>(emptyList())
     val items = _items.asStateFlow()
 
+    private val _shopping = MutableStateFlow<List<ShoppingItem>>(emptyList())
+    val shopping = _shopping.asStateFlow()
+
     private val _loading = MutableStateFlow(false)
     val loading = _loading.asStateFlow()
 
@@ -88,6 +91,30 @@ object Repo {
     suspend fun deleteItem(id: Int) = api {
         Api.delete("/api/items/$id")
         refreshItems()
+    }
+
+    suspend fun refreshShopping() {
+        api {
+            val body = Api.get("/api/shopping")
+            _shopping.value = Api.json.decodeFromString<List<ShoppingItem>>(body)
+        }
+    }
+
+    suspend fun addShopping(name: String, emoji: String = "🛒", foodId: String = "") = api {
+        val req = ShoppingInReq(name = name, emoji = emoji, foodId = foodId)
+        val payload = Api.json.encodeToString(ShoppingInReq.serializer(), req)
+        Api.post("/api/shopping", payload)
+        refreshShopping()
+    }
+
+    suspend fun toggleShopping(id: Int, done: Boolean) = api {
+        Api.patch("/api/shopping/$id", """{"done":$done}""")
+        refreshShopping()
+    }
+
+    suspend fun deleteShopping(id: Int) = api {
+        Api.delete("/api/shopping/$id")
+        refreshShopping()
     }
 
     suspend fun lookupBarcode(code: String): BarcodeProduct = api {

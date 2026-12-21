@@ -80,6 +80,15 @@ def init_db() -> None:
                 emoji TEXT DEFAULT '📦',
                 off_query TEXT DEFAULT ''
             );
+            CREATE TABLE IF NOT EXISTS shopping (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                food_id TEXT DEFAULT '',
+                emoji TEXT DEFAULT '🛒',
+                quantity TEXT DEFAULT '',
+                done INTEGER DEFAULT 0,
+                added_at TEXT DEFAULT ''
+            );
             """
         )
         # Katalog aus foods.json einspielen (neuere wins)
@@ -122,6 +131,28 @@ class ItemPatch(BaseModel):
     expires_at: str | None = None
     note: str | None = None
     name: str | None = None
+
+
+class ShoppingIn(BaseModel):
+    name: str
+    food_id: str = ""
+    emoji: str = "🛒"
+    quantity: str = ""
+
+
+class ShoppingPatch(BaseModel):
+    done: bool | None = None
+
+
+def auto_shopping_for_item(row: sqlite3.Row) -> None:
+    """Leere Artikel (Menge 0) automatisch auf die Einkaufsliste recommendation-puschen."""
+    if row["quantity"] is not None and float(row["quantity"]) <= 0:
+        with _db_lock, db() as conn:
+            conn.execute(
+                "INSERT INTO shopping (name, food_id, emoji, added_at) VALUES (?,?,?,?)",
+                (row["name"], row["food_id"] or "", row["emoji"] or "🛒",
+                 dt.datetime.now().isoformat(timespec="seconds")),
+            )
 
 
 def item_row_to_dict(r: sqlite3.Row) -> dict:
@@ -203,6 +234,7 @@ def add_item(item: ItemIn):
              dt.datetime.now().isoformat(timespec="seconds"), item.note),
         )
         row = conn.execute("SELECT * FROM items WHERE id=?", (cur.lastrowid,)).fetchone()
+    auto_shopping_for_item(row)
     return item_row_to_dict(row)
 
 
@@ -217,6 +249,8 @@ def patch_item(item_id: int, patch: ItemPatch):
             sets = ", ".join(f"{k}=?" for k in updates)
             conn.execute(f"UPDATE items SET {sets} WHERE id=?", (*updates.values(), item_id))
         row = conn.execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
+    if "quantity" in updates:
+        auto_shopping_for_item(row)
     return item_row_to_dict(row)
 
 
@@ -226,6 +260,46 @@ def delete_item(item_id: int):
         cur = conn.execute("DELETE FROM items WHERE id=?", (item_id,))
         if cur.rowcount == 0:
             raise HTTPException(404, "Artikel nicht gefunden")
+
+
+# ---------- Einkaufsliste ----------
+@app.get("/api/shopping")
+def list_shopping():
+    with _db_lock, db() as conn:
+        rows = conn.execute("SELECT * FROM shopping ORDER BY done, id DESC").fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.post("/api/shopping", status_code=201)
+def add_shopping(item: ShoppingIn):
+    with _db_lock, db() as conn:
+        cur = conn.execute(
+            "INSERT INTO shopping (name, food_id, emoji, quantity, added_at) VALUES (?,?,?,?,?)",
+            (item.name, item.food_id, item.emoji, item.quantity,
+             dt.datetime.now().isoformat(timespec="seconds")),
+        )
+        row = conn.execute("SELECT * FROM shopping WHERE id=?", (cur.lastrowid,)).fetchone()
+    return dict(row)
+
+
+@app.patch("/api/shopping/{shopping_id}")
+def patch_shopping(shopping_id: int, patch: ShoppingPatch):
+    with _db_lock, db() as conn:
+        row = conn.execute("SELECT * FROM shopping WHERE id=?", (shopping_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Eintrag nicht gefunden")
+        if patch.done is not None:
+            conn.execute("UPDATE shopping SET done=? WHERE id=?", (int(patch.done), shopping_id))
+            row = conn.execute("SELECT * FROM shopping WHERE id=?", (shopping_id,)).fetchone()
+    return dict(row)
+
+
+@app.delete("/api/shopping/{shopping_id}", status_code=204)
+def delete_shopping(shopping_id: int):
+    with _db_lock, db() as conn:
+        cur = conn.execute("DELETE FROM shopping WHERE id=?", (shopping_id,))
+        if cur.rowcount == 0:
+            raise HTTPException(404, "Eintrag nicht gefunden")
 
 
 @app.get("/api/alerts")
@@ -241,23 +315,77 @@ def alerts(days: int = Query(3, ge=1, le=30)):
 
 
 # ---------- Barcode ----------
+OFF_PRODUCT_FIELDS = (
+    "product_name,product_name_de,generic_name,generic_name_de,"
+    "brands,brands_de,quantity,image_front_small_url,image_front_url,"
+    "categories_tags_de,categories_tags"
+)
+
+
+async def _off_lookup(client: httpx.AsyncClient, code: str) -> dict | None:
+    """Sucht einen Barcode bei OpenFoodFacts (world + de Domain als Fallback)."""
+    for base in ("https://world.openfoodfacts.org/api/v2", "https://de.openfoodfacts.org/api/v2"):
+        try:
+            r = await client.get(f"{base}/product/{code}.json", params={"fields": OFF_PRODUCT_FIELDS})
+            if r.status_code != 200:
+                continue
+            data = r.json()
+            if data.get("status") == 1 and data.get("product"):
+                return data["product"]
+        except (httpx.HTTPError, ValueError):
+            continue
+    return None
+
+
+def _suggest_food(name: str, brand: str, categories: list[str]) -> dict | None:
+    """Ordnet einen Discounter-Produktnamen (Aldi, Lidl, Rewe, Edeka, ...) dem eigenen Katalog zu."""
+    if not name:
+        return None
+    food = match_food(name)
+    if food:
+        return food
+    # Markennamen aus dem Produktnamen entfernen, erneut versuchen
+    low = name.lower()
+    for b in re.split(r"[,/;-]", brand or ""):
+        b = b.strip().lower()
+        if len(b) >= 3 and low.startswith(b):
+            rest = name[len(b):].strip(" -–:")
+            food = match_food(rest)
+            if food:
+                return food
+    # Noch ein Versuch mit Kategorie-Kontext
+    if categories:
+        food = match_food(f"{name} {categories[0]}")
+        if food:
+            return food
+    return None
+
+
 @app.get("/api/barcode/{code}")
 async def barcode(code: str):
-    url = f"{OFF_API}/product/{code}.json"
-    params = {"fields": "product_name,product_name_de,generic_name_de,brands,quantity,image_front_small_url,categories_tags_de"}
     async with httpx.AsyncClient(timeout=15, headers=OFF_UA) as client:
-        r = await client.get(url, params=params)
-    data = r.json()
-    if data.get("status") != 1:
+        p = await _off_lookup(client, code)
+    if not p:
         raise HTTPException(404, "Produkt nicht in OpenFoodFacts gefunden")
-    p = data["product"]
+    name = (
+        p.get("product_name_de") or p.get("product_name")
+        or p.get("generic_name_de") or p.get("generic_name") or ""
+    ).strip()
+    brand = p.get("brands_de") or p.get("brands") or ""
+    image = p.get("image_front_small_url") or p.get("image_front_url") or ""
+    cats = p.get("categories_tags_de") or p.get("categories_tags") or []
+    food = _suggest_food(name, brand, cats)
     return {
         "code": code,
-        "name": p.get("product_name_de") or p.get("product_name") or p.get("generic_name_de") or "",
-        "brand": p.get("brands", ""),
+        "name": name,
+        "brand": brand,
         "quantity": p.get("quantity", ""),
-        "image": p.get("image_front_small_url", ""),
-        "category": (p.get("categories_tags_de") or [""])[0],
+        "image": image,
+        "category": (cats[0] if cats else ""),
+        "suggested": (
+            {k: food[k] for k in ("id", "name", "category", "location", "unit", "emoji", "shelf_life_days")}
+            if food else None
+        ),
     }
 
 
@@ -307,28 +435,45 @@ Antworte NUR mit validem JSON in genau dieser Form, ohne weiteren Text:
 Erfinde nichts. Wenn nichts erkennbar ist: {"location":"pantry","items":[]}"""
 
 
+# Kleine Synonym-Landkarte für typische Lebensmittel-Begriffe (Deutschland)
+SYNONYMS = {
+    r"dunkle|dunkel|schwarze|schwarz": "zartbitter",
+}
+
+
 def match_food(name: str) -> dict | None:
     """Fuzzy-Match eines erkannten Namens gegen den Katalog."""
     n = re.sub(r"[^a-zäöüß0-9 ]", "", name.strip().lower())
     if not n:
         return None
+    for pat, repl in SYNONYMS.items():
+        n = re.sub(rf"\b({pat})\b", repl, n)
+    n = re.sub(r"\s+", " ", n).strip()
     tokens = [t for t in n.split() if len(t) >= 4]
     with _db_lock, db() as conn:
         rows = [dict(r) for r in conn.execute("SELECT * FROM catalog").fetchall()]
-    best, best_score = None, 0.0
+    best, best_key = None, (0.0, 0.0)
     for f in rows:
         cand = f["name"].lower()
-        score = difflib.SequenceMatcher(None, n, cand).ratio()
-        if n in cand or cand in n:
+        # Klammern-Zusätze ("- (getrocknet)") nicht als Match-Grund nutzen
+        cand_core = re.sub(r"\([^)]*\)", " ", cand)
+        cand_core = re.sub(r"\s+", " ", cand_core).strip()
+        ratio = difflib.SequenceMatcher(None, n, cand).ratio()
+        score = ratio
+        # Ganze-Wörter-Vergleich (nicht "zucker" in "gezuckert"!)
+        if re.search(rf"(?<![a-zäöüß]){re.escape(cand_core)}(?![a-zäöüß])", n) or \
+           re.search(rf"(?<![a-zäöüß]){re.escape(n)}(?![a-zäöüß])", cand_core):
             score = max(score, 0.9)
         # Token-Overlap: z.B. "dunkle schokolade" -> "zartbitterschokolade"
         for t in tokens:
             stem = t[:max(4, len(t) - 2)]
-            if stem in cand:
+            if stem in cand_core:
                 score = max(score, 0.75)
-        if score > best_score:
-            best, best_score = f, score
-    return best if best_score >= 0.55 else None
+        # Gleichstand? Dann bevorzugt den ähnlichsten Namen (Ratio)
+        key = (score, ratio)
+        if key > best_key:
+            best, best_key = f, key
+    return best if best_key[0] >= 0.55 else None
 
 
 @app.post("/api/scan")

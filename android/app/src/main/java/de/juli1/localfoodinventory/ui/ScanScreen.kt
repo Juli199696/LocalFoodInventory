@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.Button
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.filled.FlashlightOff
@@ -49,6 +50,14 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.rememberDatePickerState
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -138,6 +147,7 @@ private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
     var lastCode by remember { mutableStateOf("") }
     var lastScanAt by remember { mutableStateOf(0L) }
     var torch by remember { mutableStateOf(false) }
+    var mhd by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
@@ -150,6 +160,7 @@ private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
         busy = true
         error = null
         added = false
+        mhd = null
         scope.launch {
             product = runCatching { Repo.lookupBarcode(code) }.getOrNull()
             if (product == null) error = "Produkt nicht gefunden (Code $code)"
@@ -210,13 +221,30 @@ private fun BarcodeScanContent(hasPermission: Boolean, modifier: Modifier) {
                     if (p.brand.isNotBlank()) Text(p.brand, color = Color.Gray)
                     if (p.quantity.isNotBlank()) Text("Inhalt: ${p.quantity}", style = MaterialTheme.typography.bodySmall)
                     Text("Code: ${p.code}", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    val sug = p.suggested
+                    if (sug != null) {
+                        Spacer(Modifier.height(8.dp))
+                        AssistChip(
+                            onClick = {},
+                            label = {
+                                Text(
+                                    "Passt zu: ${sug.emoji} ${sug.name} · MHD ${sug.shelfLifeDays} Tage · ${if (sug.location == "fridge") "Kühlschrank" else "Lager"}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            },
+                        )
+                    }
+                    val eff = mhd ?: sug?.takeIf { it.shelfLifeDays > 0 }?.let {
+                        LocalDate.now().plusDays(it.shelfLifeDays.toLong()).toString() + "T00:00:00"
+                    }
+                    MhdRow(effective = eff, auto = mhd == null, onPick = { mhd = it })
                     Spacer(Modifier.height(12.dp))
                     if (added) {
                         Text("✓ Hinzugefügt!", color = StatusOk, fontWeight = FontWeight.Bold)
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { addScanned(p, "pantry", "🔎", scope) { added = true } }) { Text("→ Lager") }
-                            Button(onClick = { addScanned(p, "fridge", "🧊", scope) { added = true } }) { Text("→ Kühlschrank") }
+                            Button(onClick = { addScanned(p, "pantry", "🔎", eff, scope) { added = true } }) { Text("→ Lager") }
+                            Button(onClick = { addScanned(p, "fridge", "🧊", eff, scope) { added = true } }) { Text("→ Kühlschrank") }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -233,21 +261,25 @@ private fun addScanned(
     p: BarcodeProduct,
     location: String,
     emoji: String,
+    expires: String?,
     scope: kotlinx.coroutines.CoroutineScope,
     onDone: () -> Unit,
 ) {
     scope.launch {
+        val sug = p.suggested
         runCatching {
             Repo.addItem(
                 Item(
                     id = 0,
-                    name = p.name.ifBlank { "Produkt ${p.code}" },
-                    category = p.category,
-                    location = location,
+                    foodId = sug?.id,
+                    name = p.name.ifBlank { sug?.name ?: "Produkt ${p.code}" },
+                    category = sug?.category?.ifBlank { null } ?: p.category,
+                    location = sug?.location ?: location,
                     barcode = p.code,
                     photo = p.image,
-                    emoji = emoji,
-                    unit = p.quantity.ifBlank { "Stück" },
+                    emoji = sug?.emoji ?: emoji,
+                    unit = sug?.unit?.ifBlank { null } ?: p.quantity.ifBlank { "Stück" },
+                    expiresAt = expires ?: "",
                 ),
             )
         }
@@ -266,6 +298,7 @@ private fun PhotoScanContent(hasPermission: Boolean, modifier: Modifier) {
     var result by remember { mutableStateOf<ScanResult?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var targetLocation by remember { mutableStateOf("pantry") }
+    var mhd by remember { mutableStateOf<String?>(null) }
     val selected = remember { mutableStateOf(setOf<Int>()) }
 
     fun analyzeFile(file: File) {
@@ -273,6 +306,7 @@ private fun PhotoScanContent(hasPermission: Boolean, modifier: Modifier) {
         error = null
         result = null
         selected.value = emptySet()
+        mhd = null
         scope.launch {
             result = runCatching { Repo.scanPhoto(file) }.getOrNull()
             if (result == null) error = "Analyse fehlgeschlagen – läuft der Server mit LLM-Verbindung?"
@@ -379,6 +413,7 @@ private fun PhotoScanContent(hasPermission: Boolean, modifier: Modifier) {
                         label = { Text("📦 Lager") },
                     )
                 }
+                MhdRow(effective = mhd, auto = mhd == null, onPick = { mhd = it })
                 LazyColumn(
                     Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -406,6 +441,11 @@ private fun PhotoScanContent(hasPermission: Boolean, modifier: Modifier) {
                             selected.value.toList().forEach { i ->
                                 val si = res.items[i]
                                 val food = si.food
+                                val exp = mhd
+                                    ?: food?.takeIf { it.shelfLifeDays > 0 }?.let {
+                                        LocalDate.now().plusDays(it.shelfLifeDays.toLong()).toString() + "T00:00:00"
+                                    }
+                                    ?: ""
                                 runCatching {
                                     Repo.addItem(
                                         Item(
@@ -416,6 +456,7 @@ private fun PhotoScanContent(hasPermission: Boolean, modifier: Modifier) {
                                             location = targetLocation,
                                             emoji = food?.emoji ?: "🤖",
                                             unit = food?.unit ?: "Portion",
+                                            expiresAt = exp,
                                             note = if (si.menge.isNotBlank()) "KI-Schätzung: ${si.menge}" else "",
                                         ),
                                     )
@@ -474,6 +515,52 @@ private fun ScanItemRow(scanItem: ScanItem, checked: Boolean, onCheckedChange: (
 private fun InfoBox(text: String) {
     Card(Modifier.fillMaxWidth()) {
         Text(text, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/* ---------------- MHD-Auswahl ---------------- */
+
+private fun isoDate(iso: String): LocalDate? =
+    runCatching { LocalDate.parse(iso.substringBefore("T")) }.getOrNull()
+
+private fun millisToIso(ms: Long): String =
+    Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate().toString() + "T00:00:00"
+
+@Composable
+private fun MhdRow(effective: String?, auto: Boolean, onPick: (String) -> Unit) {
+    var show by remember { mutableStateOf(false) }
+    val date = effective?.let { isoDate(it) }
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            "MHD: " + (date?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")) ?: "kein Datum"),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        if (auto) {
+            Text("(automatisch)", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+            Spacer(Modifier.width(6.dp))
+        }
+        TextButton(onClick = { show = true }) { Text(if (date == null) "Wählen" else "Ändern") }
+        if (date != null) {
+            TextButton(onClick = { onPick("") }) { Text("Keins") }
+        }
+    }
+    if (show) {
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+        )
+        DatePickerDialog(
+            onDismissRequest = { show = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { onPick(millisToIso(it)) }
+                    show = false
+                }) { Text("OK") }
+            },
+            dismissButton = { TextButton(onClick = { show = false }) { Text("Abbrechen") } },
+        ) {
+            DatePicker(state = state)
+        }
     }
 }
 

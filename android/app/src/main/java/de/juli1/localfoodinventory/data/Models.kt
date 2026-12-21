@@ -42,6 +42,24 @@ data class BarcodeProduct(
     val quantity: String = "",
     val image: String = "",
     val category: String = "",
+    val suggested: Food? = null,
+)
+
+@Serializable
+data class ShoppingItem(
+    val id: Int,
+    val name: String,
+    @SerialName("food_id") val foodId: String = "",
+    val emoji: String = "🛒",
+    val quantity: String = "",
+    val done: Int = 0,
+)
+
+@Serializable
+data class ShoppingInReq(
+    val name: String,
+    @SerialName("food_id") val foodId: String = "",
+    val emoji: String = "🛒",
 )
 
 @Serializable

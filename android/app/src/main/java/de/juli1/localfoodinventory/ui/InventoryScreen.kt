@@ -319,6 +319,12 @@ private fun ItemActionsSheet(item: Item, onDismiss: () -> Unit, scope: Coroutine
                 }) { Text(if (target == "fridge") "→ Kühlschrank" else "→ Lager") }
                 OutlinedButton(onClick = {
                     scope.launch {
+                        Repo.addShopping(current.name, current.emoji, current.foodId ?: "")
+                        onDismiss()
+                    }
+                }) { Text("🛒 Einkaufsliste") }
+                OutlinedButton(onClick = {
+                    scope.launch {
                         Repo.deleteItem(current.id)
                         onDismiss()
                     }
