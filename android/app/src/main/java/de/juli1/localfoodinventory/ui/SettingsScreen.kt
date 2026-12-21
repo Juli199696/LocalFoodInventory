@@ -1,6 +1,8 @@
 package de.juli1.localfoodinventory.ui
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,7 +57,44 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context, onOpenScan: 
     var updateChecking by remember { mutableStateOf(false) }
     var pendingRelease by remember { mutableStateOf<GitHubApi.Release?>(null) }
     var downloadProgress by remember { mutableStateOf<Int?>(null) }
+    var backupStatus by remember { mutableStateOf<String?>(null) }
+    var backupBusy by remember { mutableStateOf(false) }
+    var pendingExport by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        val json = pendingExport
+        pendingExport = null
+        if (uri != null && json != null) {
+            scope.launch {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                    backupStatus = "✅ Export gespeichert"
+                }.onFailure { backupStatus = "Export-Fehler: ${it.message}" }
+            }
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            backupBusy = true
+            scope.launch {
+                runCatching {
+                    val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                        ?: error("Datei nicht lesbar")
+                    Repo.importJson(text)
+                    runCatching { Repo.refreshFoods() }
+                    runCatching { Repo.refreshItems() }
+                    runCatching { Repo.refreshShopping() }
+                    backupStatus = "✅ Import erfolgreich — alle Geräte synchronisieren sich neu"
+                }.onFailure { backupStatus = "Import-Fehler: ${it.message}" }
+                backupBusy = false
+            }
+        }
+    }
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -206,6 +245,44 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context, onOpenScan: 
                 OutlinedButton(onClick = onOpenScan, modifier = Modifier.fillMaxWidth()) {
                     Text("📷 QR-Code scannen (Geteiltes Datenbank-Verbinden)")
                 }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("💾 Sicherung", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Exportiert Inventar, Einkaufsliste und gespeicherte Rezepte als JSON-Datei. " +
+                        "Beim Import wird der aktuelle Bestand auf dem Server ERSETZT.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            backupBusy = true
+                            scope.launch {
+                                runCatching {
+                                    pendingExport = Repo.exportJson()
+                                    val datum = java.text.SimpleDateFormat("yyyy-MM-dd").format(java.util.Date())
+                                    exportLauncher.launch("vorrat-export-$datum.json")
+                                }.onFailure { backupStatus = "Export-Fehler: ${it.message}" }
+                                backupBusy = false
+                            }
+                        },
+                        enabled = !backupBusy,
+                        modifier = Modifier.weight(1f),
+                    ) { Text("⬇️ Exportieren") }
+                    OutlinedButton(
+                        onClick = {
+                            importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                        },
+                        enabled = !backupBusy,
+                        modifier = Modifier.weight(1f),
+                    ) { Text("⬆️ Importieren") }
+                }
+                if (backupBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                backupStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
         }
 

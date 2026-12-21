@@ -143,9 +143,22 @@ object Repo {
         Api.json.decodeFromString(Api.get("/api/weekly_plan"))
     }
 
-    suspend fun getRecipeMatches(): RecipeResult = api {
-        Api.json.decodeFromString(Api.get("/api/recipe_matches"))
+    suspend fun getRecipeMatches(q: String = ""): RecipeResult = api {
+        val query = if (q.isBlank()) "" else "?q=" + java.net.URLEncoder.encode(q, "UTF-8")
+        Api.json.decodeFromString(Api.get("/api/recipe_matches$query"))
     }
+
+    /** Stiller Abruf der Artikel für den Benachrichtigungs-Worker (ohne Lade-Status). */
+    suspend fun refreshItemsForNotifier(): List<Item> = withContext(Dispatchers.IO) {
+        val body = Api.get("/api/items")
+        Api.json.decodeFromString<List<Item>>(body)
+    }
+
+    /** Komplettes Backup (JSON-String) vom Server holen. */
+    suspend fun exportJson(): String = api { Api.get("/api/export") }
+
+    /** Backup-JSON importiert (ersetzt Inventar, Einkaufsliste, gespeicherte Rezepte). */
+    suspend fun importJson(json: String): String = api { Api.post("/api/import", json) }
 
     suspend fun getRecipeDetail(id: String): RecipeDetail = api {
         Api.json.decodeFromString(Api.get("/api/recipe_detail/$id"))

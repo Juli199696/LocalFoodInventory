@@ -1,6 +1,10 @@
 package de.juli1.localfoodinventory.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,11 +37,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import de.juli1.localfoodinventory.data.ExpiryNotifier
 import de.juli1.localfoodinventory.data.Repo
+import kotlinx.coroutines.launch
 
 private enum class Tab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
     OVERVIEW("Übersicht", Icons.Filled.Dashboard),
@@ -71,6 +80,25 @@ fun LfiApp(activity: ComponentActivity) {
             runCatching { Repo.refreshFoods() }
             runCatching { Repo.refreshItems() }
             runCatching { Repo.refreshShopping() }
+        }
+
+        // Benachrichtigungs-Erlaubnis (Android 13+) + sofortige Ablauf-Prüfung beim Start
+        val notifContext = LocalContext.current
+        val notifScope = rememberCoroutineScope()
+        val notifLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            if (granted) notifScope.launch { runCatching { ExpiryNotifier.checkAndNotify(notifContext) } }
+        }
+        LaunchedEffect(Unit) {
+            val granted = ContextCompat.checkSelfPermission(
+                notifContext, Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                runCatching { ExpiryNotifier.checkAndNotify(notifContext) }
+            } else {
+                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
 
         val content: @Composable (Modifier) -> Unit = { modifier ->

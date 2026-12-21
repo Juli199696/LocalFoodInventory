@@ -656,13 +656,19 @@ def _ingredient_in_stock_names(ing: str, names: list[str]) -> bool:
 
 
 @app.get("/api/recipe_matches")
-def recipe_matches(limit: int = Query(12, ge=1, le=30)):
+def recipe_matches(limit: int = Query(12, ge=1, le=50), q: str = Query("", description="Suche in Name und Zutaten")):
     with _db_lock, db() as conn:
         names = [r["name"].lower() for r in conn.execute("SELECT name FROM items").fetchall()]
     if not names:
         raise HTTPException(400, "Kein Vorrat vorhanden – lege zuerst Artikel an.")
+    ql = re.sub(r"[^a-zäöüß ]", "", q.lower()).strip()
     results = []
     for rec in RECIPES:
+        if ql:
+            # Suchmodus: über alle Rezepte hinweg in Name + Zutaten suchen
+            hay = rec["name"].lower() + " " + " ".join(rec["zutaten"]).lower()
+            if not all(part in hay for part in ql.split()):
+                continue
         have, missing = 0, []
         for z in rec["zutaten"]:
             if _ingredient_in_stock_names(z, names):
@@ -670,9 +676,10 @@ def recipe_matches(limit: int = Query(12, ge=1, le=30)):
             else:
                 missing.append(z)
         score = have / max(1, len(rec["zutaten"]))
-        if score >= 0.34:
+        if ql or score >= 0.34:
             results.append({**rec, "vorhanden": have, "fehlend": missing, "score": round(score, 2)})
-    results.sort(key=lambda r: (-r["score"], len(r["fehlend"])))
+    if ql:
+        results.sort(key=lambda r: (-r["score"], len(r["fehlend"])))
     return {"rezepte": results[:limit], "attribution": _RECIPES_DATA.get("attribution", "")}
 
 
@@ -796,6 +803,77 @@ def unsave_recipe(recipe_id: str):
         cur = conn.execute("DELETE FROM saved_recipes WHERE id=?", (recipe_id,))
         if cur.rowcount == 0:
             raise HTTPException(404, "Rezept nicht gespeichert")
+
+
+# ---------- Backup: Export / Import ----------
+@app.get("/api/export")
+def export_data():
+    """Komplette Datenbank (Inventar, Einkaufsliste, gespeicherte Rezepte) als JSON."""
+    with _db_lock, db() as conn:
+        items = [dict(r) for r in conn.execute("SELECT * FROM items ORDER BY id").fetchall()]
+        shopping = [dict(r) for r in conn.execute("SELECT * FROM shopping ORDER BY id").fetchall()]
+        saved = [
+            {"id": r["id"], "name": r["name"], "data": json.loads(r["data"]), "added_at": r["added_at"]}
+            for r in conn.execute("SELECT * FROM saved_recipes ORDER BY id").fetchall()
+        ]
+    return {
+        "exported_at": dt.datetime.now().isoformat(timespec="seconds"),
+        "version": 1,
+        "items": items,
+        "shopping": shopping,
+        "saved_recipes": saved,
+    }
+
+
+@app.post("/api/import")
+def import_data(payload: dict):
+    """Importiert einen Export und ERSETZT Inventar, Einkaufsliste und gespeicherte Rezepte."""
+    items = payload.get("items")
+    if not isinstance(items, list):
+        raise HTTPException(400, "Ungültiges Backup (Schlüssel 'items' fehlt)")
+    shopping = payload.get("shopping") or []
+    saved = payload.get("saved_recipes") or []
+    with _db_lock, db() as conn:
+        conn.execute("DELETE FROM items")
+        conn.execute("DELETE FROM shopping")
+        conn.execute("DELETE FROM saved_recipes")
+        for it in items:
+            if not str(it.get("name", "")).strip():
+                continue
+            conn.execute(
+                """INSERT INTO items (food_id,name,category,location,quantity,unit,barcode,emoji,photo,expires_at,added_at,note)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (it.get("food_id"), it.get("name", ""), it.get("category", ""),
+                 it.get("location", "pantry") if it.get("location") in ("fridge", "pantry") else "pantry",
+                 float(it.get("quantity", 1) or 1), it.get("unit", "Stück"), it.get("barcode", ""),
+                 it.get("emoji", "📦"), it.get("photo", ""), it.get("expires_at", ""),
+                 it.get("added_at", "") or dt.datetime.now().isoformat(timespec="seconds"),
+                 it.get("note", "")),
+            )
+        for s in shopping:
+            if not str(s.get("name", "")).strip():
+                continue
+            conn.execute(
+                "INSERT INTO shopping (name, food_id, emoji, quantity, done, added_at) VALUES (?,?,?,?,?,?)",
+                (s.get("name", ""), s.get("food_id", ""), s.get("emoji", "🛒"),
+                 s.get("quantity", ""), int(s.get("done", 0) or 0),
+                 s.get("added_at", "") or dt.datetime.now().isoformat(timespec="seconds")),
+            )
+        for sv in saved:
+            rid = str(sv.get("id", "")).strip()
+            if not rid:
+                continue
+            conn.execute(
+                "INSERT OR REPLACE INTO saved_recipes (id, name, data, added_at) VALUES (?,?,?,?)",
+                (rid, sv.get("name", rid), json.dumps(sv.get("data", {}), ensure_ascii=False),
+                 sv.get("added_at", "") or dt.datetime.now().isoformat(timespec="seconds")),
+            )
+        counts = {
+            "items": conn.execute("SELECT COUNT(*) FROM items").fetchone()[0],
+            "shopping": conn.execute("SELECT COUNT(*) FROM shopping").fetchone()[0],
+            "saved_recipes": conn.execute("SELECT COUNT(*) FROM saved_recipes").fetchone()[0],
+        }
+    return {"ok": True, **counts}
 
 
 if __name__ == "__main__":

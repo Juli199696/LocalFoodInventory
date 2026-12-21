@@ -21,9 +21,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -58,36 +60,78 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
     var plan by remember { mutableStateOf<List<DayPlan>>(emptyList()) }
     var detail by remember { mutableStateOf<RecipeDetail?>(null) }
     var detailLoading by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
-    fun load(m: String) {
-        mode = m
+    fun loadSaved() {
         loading = true
         error = null
         detail = null
         scope.launch {
             runCatching {
-                when (m) {
-                    "recipes" -> recipes = Repo.getRecipes().rezepte
-                    "base" -> recipes = Repo.getRecipeMatches().rezepte
-                    "saved" -> {
-                        Repo.refreshSavedRecipes()
-                        recipes = Repo.saved.value.mapNotNull { s ->
-                            val d = s.data
-                            Recipe(
-                                id = s.id,
-                                name = d?.name ?: s.name,
-                                beschreibung = d?.beschreibung ?: "",
-                                zeitMinuten = d?.zeitMinuten ?: 0,
-                                portionen = d?.portionen ?: 0,
-                                zutaten = d?.zutaten?.map { it.name } ?: emptyList(),
-                            )
-                        }
-                    }
-                    else -> plan = Repo.getWeeklyPlan().plan
+                Repo.refreshSavedRecipes()
+                recipes = Repo.saved.value.mapNotNull { s ->
+                    val d = s.data
+                    Recipe(
+                        id = s.id,
+                        name = d?.name ?: s.name,
+                        beschreibung = d?.beschreibung ?: "",
+                        zeitMinuten = d?.zeitMinuten ?: 0,
+                        portionen = d?.portionen ?: 0,
+                        zutaten = d?.zutaten?.map { it.name } ?: emptyList(),
+                    )
                 }
             }.onFailure { error = it.message ?: "Fehler" }
             loading = false
+        }
+    }
+
+    fun loadBase() {
+        loading = true
+        error = null
+        detail = null
+        scope.launch {
+            runCatching {
+                recipes = Repo.getRecipeMatches(query).rezepte
+            }.onFailure { error = it.message ?: "Fehler" }
+            loading = false
+        }
+    }
+
+    fun load(m: String) {
+        mode = m
+        when (m) {
+            "base" -> loadBase()
+            "saved" -> loadSaved()
+            else -> {
+                loading = true
+                error = null
+                detail = null
+                scope.launch {
+                    runCatching {
+                        when (m) {
+                            "recipes" -> recipes = Repo.getRecipes().rezepte
+                            else -> plan = Repo.getWeeklyPlan().plan
+                        }
+                    }.onFailure { error = it.message ?: "Fehler" }
+                    loading = false
+                }
+            }
+        }
+    }
+
+    // Rezeptbuch + Gespeichert laden automatisch (Suche mit Debounce)
+    LaunchedEffect(mode, query) {
+        when (mode) {
+            "base" -> {
+                if (query.isBlank()) loadBase()
+                else {
+                    kotlinx.coroutines.delay(450)
+                    loadBase()
+                }
+            }
+            "saved" -> loadSaved()
+            else -> {}
         }
     }
 
@@ -137,10 +181,19 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
             color = Color.Gray,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = mode == "recipes", onClick = { mode = "recipes"; load("recipes") }, label = { Text("🍳 Vorschläge") })
-            FilterChip(selected = mode == "base", onClick = { mode = "base"; load("base") }, label = { Text("📚 Rezeptbuch") })
-            FilterChip(selected = mode == "saved", onClick = { mode = "saved"; load("saved") }, label = { Text("💾 Gespeichert") })
-            FilterChip(selected = mode == "week", onClick = { mode = "week"; load("week") }, label = { Text("📅 Wochenplan") })
+            FilterChip(selected = mode == "recipes", onClick = { mode = "recipes" }, label = { Text("🍳 Vorschläge") })
+            FilterChip(selected = mode == "base", onClick = { mode = "base" }, label = { Text("📚 Rezeptbuch") })
+            FilterChip(selected = mode == "saved", onClick = { mode = "saved" }, label = { Text("💾 Gespeichert") })
+            FilterChip(selected = mode == "week", onClick = { mode = "week" }, label = { Text("📅 Wochenplan") })
+        }
+        if (mode == "base") {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text("🔍 Rezept oder Zutat suchen (z.B. Linsen)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
 
         if (loading) {
@@ -174,13 +227,27 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
         if (!loading) {
             when (mode) {
                 "week" -> {
-                    if (plan.isEmpty()) {
-                        OutlinedButton(onClick = { load("week") }, modifier = Modifier.fillMaxWidth()) {
-                            Text("📅 Wochenplan erstellen")
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (plan.isEmpty()) {
+                            OutlinedButton(onClick = { load("week") }, modifier = Modifier.fillMaxWidth()) {
+                                Text("📅 Wochenplan erstellen")
+                            }
+                        } else {
+                            val fehlend = plan.flatMap { it.fehlend }.distinct()
+                            if (fehlend.isNotEmpty()) {
+                                Button(
+                                    onClick = {
+                                        scope.launch {
+                                            fehlend.forEach { z -> runCatching { Repo.addShopping(z) } }
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text("🛒 ${fehlend.size} fehlende Zutaten auf die Einkaufsliste") }
+                            }
                         }
-                    }
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(plan) { day -> DayCard(day) }
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(plan) { day -> DayCard(day) }
+                        }
                     }
                 }
                 "saved" -> {

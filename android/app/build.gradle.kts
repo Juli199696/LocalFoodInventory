@@ -21,8 +21,8 @@ android {
         applicationId = "de.juli1.localfoodinventory"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.5.0"
     }
 
     signingConfigs {
@@ -85,6 +85,7 @@ dependencies {
     implementation("com.google.zxing:core:3.5.3")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 
     // Kamera + Barcode-Scanning (Modell ist im APK gebündelt, kein Play-Services-Zwang)
     val camex = "1.3.4"
