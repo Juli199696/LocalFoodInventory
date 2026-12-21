@@ -60,10 +60,12 @@ data class ShoppingInReq(
     val name: String,
     @SerialName("food_id") val foodId: String = "",
     val emoji: String = "🛒",
+    val quantity: String = "",
 )
 
 @Serializable
 data class Recipe(
+    val id: String = "",
     val name: String,
     val beschreibung: String = "",
     @SerialName("zeit_minuten") val zeitMinuten: Int = 0,
@@ -75,6 +77,45 @@ data class Recipe(
 
 @Serializable
 data class RecipeResult(val rezepte: List<Recipe> = emptyList())
+
+@Serializable
+data class RecipeIngredient(
+    val name: String,
+    val menge: Double? = null,
+    val einheit: String = "",
+    val vorhanden: Boolean = false,
+)
+
+@Serializable
+data class RecipeDetail(
+    val id: String,
+    val name: String,
+    val beschreibung: String = "",
+    @SerialName("zeit_minuten") val zeitMinuten: Int = 0,
+    val portionen: Int = 4,
+    val zutaten: List<RecipeIngredient> = emptyList(),
+    val zubereitung: List<String> = emptyList(),
+    val source: String = "",
+    val saved: Boolean = false,
+)
+
+@Serializable
+data class SavedRecipe(
+    val id: String,
+    val name: String,
+    val data: RecipeDetail? = null,
+    @SerialName("added_at") val addedAt: String = "",
+)
+
+@Serializable
+data class SavedResult(val rezepte: List<SavedRecipe> = emptyList())
+
+@Serializable
+data class SavedInReq(
+    val id: String,
+    val name: String,
+    val data: RecipeDetail,
+)
 
 @Serializable
 data class DayPlan(

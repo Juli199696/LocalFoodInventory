@@ -25,6 +25,9 @@ object Repo {
     private val _shopping = MutableStateFlow<List<ShoppingItem>>(emptyList())
     val shopping = _shopping.asStateFlow()
 
+    private val _saved = MutableStateFlow<List<SavedRecipe>>(emptyList())
+    val saved = _saved.asStateFlow()
+
     private val _loading = MutableStateFlow(false)
     val loading = _loading.asStateFlow()
 
@@ -100,8 +103,8 @@ object Repo {
         }
     }
 
-    suspend fun addShopping(name: String, emoji: String = "🛒", foodId: String = "") = api {
-        val req = ShoppingInReq(name = name, emoji = emoji, foodId = foodId)
+    suspend fun addShopping(name: String, emoji: String = "🛒", foodId: String = "", quantity: String = "") = api {
+        val req = ShoppingInReq(name = name, emoji = emoji, foodId = foodId, quantity = quantity)
         val payload = Api.json.encodeToString(ShoppingInReq.serializer(), req)
         Api.post("/api/shopping", payload)
         refreshShopping()
@@ -142,6 +145,29 @@ object Repo {
 
     suspend fun getRecipeMatches(): RecipeResult = api {
         Api.json.decodeFromString(Api.get("/api/recipe_matches"))
+    }
+
+    suspend fun getRecipeDetail(id: String): RecipeDetail = api {
+        Api.json.decodeFromString(Api.get("/api/recipe_detail/$id"))
+    }
+
+    suspend fun refreshSavedRecipes() {
+        api {
+            val body = Api.get("/api/recipes_saved")
+            _saved.value = Api.json.decodeFromString<SavedResult>(body).rezepte
+        }
+    }
+
+    suspend fun saveRecipe(detail: RecipeDetail) = api {
+        val req = SavedInReq(id = detail.id, name = detail.name, data = detail.copy(saved = true))
+        val payload = Api.json.encodeToString(SavedInReq.serializer(), req)
+        Api.post("/api/recipes_saved", payload)
+        refreshSavedRecipes()
+    }
+
+    suspend fun deleteSavedRecipe(id: String) = api {
+        Api.delete("/api/recipes_saved/$id")
+        refreshSavedRecipes()
     }
 
     /** Foto-URL eines Katalogartikels (oder leer, wenn noch keines gecacht ist). */

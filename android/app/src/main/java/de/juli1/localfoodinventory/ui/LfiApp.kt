@@ -66,6 +66,12 @@ fun LfiApp(activity: ComponentActivity) {
                 kotlinx.coroutines.delay(30_000)
             }
         }
+        // Beim Tab-Wechsel sofort neu synchronisieren (Geräte sehen sich gegenseitig)
+        LaunchedEffect(tab.value) {
+            runCatching { Repo.refreshFoods() }
+            runCatching { Repo.refreshItems() }
+            runCatching { Repo.refreshShopping() }
+        }
 
         val content: @Composable (Modifier) -> Unit = { modifier ->
             when (tab.value) {
@@ -75,7 +81,7 @@ fun LfiApp(activity: ComponentActivity) {
                 Tab.SHOPPING -> ShoppingScreen(modifier)
                 Tab.REZEPTE -> RecipesScreen(modifier)
                 Tab.SCAN -> ScanScreen(modifier)
-                Tab.SETTINGS -> SettingsScreen(modifier, activity)
+                Tab.SETTINGS -> SettingsScreen(modifier, activity, onOpenScan = { tab.value = Tab.SCAN })
             }
         }
 

@@ -90,6 +90,12 @@ def init_db() -> None:
                 done INTEGER DEFAULT 0,
                 added_at TEXT DEFAULT ''
             );
+            CREATE TABLE IF NOT EXISTS saved_recipes (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                data TEXT NOT NULL,
+                added_at TEXT DEFAULT ''
+            );
             """
         )
         # Katalog aus foods.json einspielen (neuere wins)
@@ -668,6 +674,128 @@ def recipe_matches(limit: int = Query(12, ge=1, le=30)):
             results.append({**rec, "vorhanden": have, "fehlend": missing, "score": round(score, 2)})
     results.sort(key=lambda r: (-r["score"], len(r["fehlend"])))
     return {"rezepte": results[:limit], "attribution": _RECIPES_DATA.get("attribution", "")}
+
+
+# ---------- Rezept-Details: KI-Scan (strukturierte Zutaten) + Portionsrechner + Speichern ----------
+PARSE_PROMPT = """Du bist ein Küchen-Assistent. Parse folgendes Rezept in strukturierte Daten.
+Rezept: {name} (rechnen auf {portionen} Portionen)
+Zutaten: {zutaten}
+Antworte NUR mit validem JSON in genau dieser Form, ohne weiteren Text:
+{{"zutaten": [{{"name": "Zutat auf Deutsch", "menge": 200, "einheit": "g"}}], "zubereitung": ["Schritt 1", "Schritt 2"], "zeit_minuten": 40}}
+Regeln:
+- "menge" ist eine Zahl passend zur Einheit; wenn keine Menge angegeben/typisch ist, nutze einen sinnvollen Schätzwert oder null.
+- Einheit nur aus: g, ml, Stück, EL, TL, Prise, Bund, Dose, Packung, Scheibe, Handvoll
+- "zubereitung": 3-6 kompakte Schritte auf Deutsch (Reihenfolge beachten).
+- "zeit_minuten": Gesamtzeit in Minuten (Schätzen, falls nichts anderes angegeben)."""
+
+PARSED_FILE = DATA_DIR / "recipes_parsed.json"
+
+
+def _load_parsed() -> dict:
+    if PARSED_FILE.exists():
+        try:
+            return json.loads(PARSED_FILE.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            return {}
+    return {}
+
+
+def _save_parsed(cache: dict) -> None:
+    PARSED_FILE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _stock_names() -> list[str]:
+    with _db_lock, db() as conn:
+        return [r["name"].lower() for r in conn.execute("SELECT name FROM items").fetchall()]
+
+
+def _is_saved(recipe_id: str) -> bool:
+    with _db_lock, db() as conn:
+        r = conn.execute("SELECT 1 FROM saved_recipes WHERE id=?", (recipe_id,)).fetchone()
+    return r is not None
+
+
+@app.get("/api/recipe_detail/{recipe_id}")
+async def recipe_detail(recipe_id: str):
+    """KI scannt das Rezept erst (strukturierte Zutaten + Zubereitung), dann wird der
+    Inventar-Check gemacht. Ergebnis wird gecacht."""
+    rec = next((r for r in RECIPES if r["id"] == recipe_id), None)
+    if not rec:
+        raise HTTPException(404, "Rezept nicht gefunden")
+    cache = _load_parsed()
+    parsed = cache.get(recipe_id)
+    if not parsed:
+        parsed = await _llm_json(PARSE_PROMPT.format(
+            name=rec["name"],
+            portionen=rec.get("portionen", 4),
+            zutaten=", ".join(rec["zutaten"]),
+        ))
+        cache[recipe_id] = parsed
+        _save_parsed(cache)
+    names = _stock_names()
+    zutaten = []
+    for ing in parsed.get("zutaten", []):
+        nm = str(ing.get("name", "")).strip()
+        try:
+            menge = float(ing.get("menge")) if ing.get("menge") is not None else None
+        except (TypeError, ValueError):
+            menge = None
+        zutaten.append({
+            "name": nm,
+            "menge": menge,
+            "einheit": str(ing.get("einheit", "") or ""),
+            "vorhanden": _ingredient_in_stock_names(nm, names),
+        })
+    return {
+        "id": rec["id"],
+        "name": rec["name"],
+        "beschreibung": rec.get("beschreibung", ""),
+        "zeit_minuten": int(parsed.get("zeit_minuten") or rec.get("zeit_minuten", 0) or 0),
+        "portionen": int(rec.get("portionen", 4) or 4),
+        "zutaten": zutaten,
+        "zubereitung": [str(s) for s in parsed.get("zubereitung", []) if str(s).strip()],
+        "source": rec.get("source", ""),
+        "saved": _is_saved(rec["id"]),
+    }
+
+
+class SavedIn(BaseModel):
+    id: str
+    name: str
+    data: dict
+
+
+@app.get("/api/recipes_saved")
+def list_saved_recipes():
+    with _db_lock, db() as conn:
+        rows = conn.execute("SELECT * FROM saved_recipes ORDER BY added_at DESC").fetchall()
+    out = []
+    for r in rows:
+        try:
+            data = json.loads(r["data"])
+        except (json.JSONDecodeError, TypeError):
+            data = {}
+        out.append({"id": r["id"], "name": r["name"], "data": data, "added_at": r["added_at"]})
+    return {"rezepte": out}
+
+
+@app.post("/api/recipes_saved", status_code=201)
+def save_recipe(s: SavedIn):
+    with _db_lock, db() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO saved_recipes (id, name, data, added_at) VALUES (?,?,?,?)",
+            (s.id, s.name, json.dumps(s.data, ensure_ascii=False),
+             dt.datetime.now().isoformat(timespec="seconds")),
+        )
+    return {"ok": True}
+
+
+@app.delete("/api/recipes_saved/{recipe_id}", status_code=204)
+def unsave_recipe(recipe_id: str):
+    with _db_lock, db() as conn:
+        cur = conn.execute("DELETE FROM saved_recipes WHERE id=?", (recipe_id,))
+        if cur.rowcount == 0:
+            raise HTTPException(404, "Rezept nicht gespeichert")
 
 
 if __name__ == "__main__":

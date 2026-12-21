@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +45,7 @@ import de.juli1.localfoodinventory.net.GitHubApi
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier, context: Context) {
+fun SettingsScreen(modifier: Modifier = Modifier, context: Context, onOpenScan: () -> Unit = {}) {
     val serverUrl by Repo.serverUrl.collectAsState()
     var urlInput by remember(serverUrl) { mutableStateOf(serverUrl) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -196,11 +197,15 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context) {
                 Text("🔗 Datenbank teilen", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
                     "Zeig diesen QR-Code jemandem, der denselben Vorrat nutzen soll. " +
-                        "Die andere Person: Scan öffnen, QR-Code scannen, „Verbinden“ tippen — fertig, beide sehen dieselbe Datenbank.",
+                        "Die andere Person tippt hier auf „QR-Code scannen“, richtet die Kamera auf den Code " +
+                        "und bestätigt „Verbinden“ — fertig, beide sehen dieselbe Datenbank und alles synchronisiert sich automatisch.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray,
                 )
                 ShareQr(serverUrl)
+                OutlinedButton(onClick = onOpenScan, modifier = Modifier.fillMaxWidth()) {
+                    Text("📷 QR-Code scannen (Geteiltes Datenbank-Verbinden)")
+                }
             }
         }
 
