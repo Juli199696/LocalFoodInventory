@@ -34,6 +34,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,12 +62,15 @@ private enum class Tab(val label: String, val icon: androidx.compose.ui.graphics
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
 fun LfiApp(activity: ComponentActivity) {
-    LfiTheme {
+    val darkMode by Repo.darkMode.collectAsState()
+    LfiTheme(darkOverride = darkMode) {
         val windowSize = calculateWindowSizeClass(activity)
         val wide = windowSize.widthSizeClass != WindowWidthSizeClass.Compact
         val tab = remember { mutableStateOf(Tab.OVERVIEW) }
+        val recipeTab = remember { mutableStateOf("recipes") }
         LaunchedEffect(Unit) {
             Repo.loadServerUrl(activity)
+            Repo.loadDarkMode(activity)
             // Erneut laden, bis es geklappt hat + regelmäßige Aktualisierung
             while (true) {
                 runCatching { Repo.refreshFoods() }
@@ -103,11 +107,14 @@ fun LfiApp(activity: ComponentActivity) {
 
         val content: @Composable (Modifier) -> Unit = { modifier ->
             when (tab.value) {
-                Tab.OVERVIEW -> OverviewScreen(modifier)
+                Tab.OVERVIEW -> OverviewScreen(
+                    modifier,
+                    onUseUp = { recipeTab.value = "useup"; tab.value = Tab.REZEPTE },
+                )
                 Tab.FRIDGE -> InventoryScreen("fridge", modifier, activity)
                 Tab.PANTRY -> InventoryScreen("pantry", modifier, activity)
                 Tab.SHOPPING -> ShoppingScreen(modifier)
-                Tab.REZEPTE -> RecipesScreen(modifier)
+                Tab.REZEPTE -> RecipesScreen(modifier, initialMode = recipeTab.value)
                 Tab.SCAN -> ScanScreen(modifier)
                 Tab.SETTINGS -> SettingsScreen(modifier, activity, onOpenScan = { tab.value = Tab.SCAN })
             }
@@ -121,7 +128,7 @@ fun LfiApp(activity: ComponentActivity) {
                         Tab.entries.forEach { t ->
                             NavigationBarItem(
                                 selected = tab.value == t,
-                                onClick = { tab.value = t },
+                                onClick = { tab.value = t; if (t == Tab.REZEPTE) recipeTab.value = "recipes" },
                                 icon = { Icon(t.icon, contentDescription = t.label) },
                                 label = { Text(t.label) },
                             )
@@ -149,7 +156,7 @@ fun LfiApp(activity: ComponentActivity) {
                             Tab.entries.forEach { t ->
                                 NavigationRailItem(
                                     selected = tab.value == t,
-                                    onClick = { tab.value = t },
+                                    onClick = { tab.value = t; if (t == Tab.REZEPTE) recipeTab.value = "recipes" },
                                     icon = { Icon(t.icon, contentDescription = t.label) },
                                     label = { Text(t.label) },
                                 )

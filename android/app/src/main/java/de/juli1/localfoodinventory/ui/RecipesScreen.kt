@@ -42,6 +42,7 @@ import de.juli1.localfoodinventory.data.Recipe
 import de.juli1.localfoodinventory.data.RecipeDetail
 import de.juli1.localfoodinventory.data.RecipeIngredient
 import de.juli1.localfoodinventory.data.Repo
+import de.juli1.localfoodinventory.data.UseUpItem
 import kotlinx.coroutines.launch
 import kotlin.math.round
 
@@ -52,8 +53,8 @@ private fun fmtMenge(v: Double): String {
 }
 
 @Composable
-fun RecipesScreen(modifier: Modifier = Modifier) {
-    var mode by remember { mutableStateOf("recipes") }
+fun RecipesScreen(modifier: Modifier = Modifier, initialMode: String = "recipes") {
+    var mode by remember { mutableStateOf(initialMode) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var recipes by remember { mutableStateOf<List<Recipe>>(emptyList()) }
@@ -61,7 +62,11 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
     var detail by remember { mutableStateOf<RecipeDetail?>(null) }
     var detailLoading by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var useUpRecipes by remember { mutableStateOf<List<Recipe>>(emptyList()) }
+    var ablaufend by remember { mutableStateOf<List<UseUpItem>>(emptyList()) }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(initialMode) { mode = initialMode }
 
     fun loadSaved() {
         loading = true
@@ -120,7 +125,7 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    // Rezeptbuch + Gespeichert laden automatisch (Suche mit Debounce)
+    // Rezeptbuch + Gespeichert + Verwerten laden automatisch (Suche mit Debounce)
     LaunchedEffect(mode, query) {
         when (mode) {
             "base" -> {
@@ -131,6 +136,17 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
                 }
             }
             "saved" -> loadSaved()
+            "useup" -> {
+                loading = true
+                error = null
+                detail = null
+                runCatching {
+                    val res = Repo.getUseUp()
+                    useUpRecipes = res.rezepte
+                    ablaufend = res.ablaufend
+                }.onFailure { error = it.message ?: "Fehler" }
+                loading = false
+            }
             else -> {}
         }
     }
@@ -183,6 +199,7 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = mode == "recipes", onClick = { mode = "recipes" }, label = { Text("🍳 Vorschläge") })
             FilterChip(selected = mode == "base", onClick = { mode = "base" }, label = { Text("📚 Rezeptbuch") })
+            FilterChip(selected = mode == "useup", onClick = { mode = "useup" }, label = { Text("⏰ Verwerten") })
             FilterChip(selected = mode == "saved", onClick = { mode = "saved" }, label = { Text("💾 Gespeichert") })
             FilterChip(selected = mode == "week", onClick = { mode = "week" }, label = { Text("📅 Wochenplan") })
         }
@@ -250,6 +267,27 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
                         }
                     }
                 }
+                "useup" -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (ablaufend.isNotEmpty()) {
+                            Text(
+                                "⏰ Laufen bald ab: " + ablaufend.joinToString(", ") { it.name },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = StatusSoon,
+                            )
+                        }
+                        if (useUpRecipes.isEmpty()) {
+                            Text(
+                                "Gerade verwertet kein Rezept diese Artikel — alles andere ist noch lange gut.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray,
+                            )
+                        }
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(useUpRecipes) { rec -> RecipeCard(rec, verwertet = rec.verwertet) { openDetail(rec) } }
+                        }
+                    }
+                }
                 "saved" -> {
                     if (recipes.isEmpty()) {
                         Text(
@@ -279,10 +317,17 @@ fun RecipesScreen(modifier: Modifier = Modifier) {
 
 /** Kompakte Rezeptkarte ohne Bild-Platzhalter: Name, Kurzinfo und Zutaten-Chips. */
 @Composable
-private fun RecipeCard(rec: Recipe, onClick: () -> Unit) {
+private fun RecipeCard(rec: Recipe, verwertet: List<String> = emptyList(), onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(rec.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (verwertet.isNotEmpty()) {
+                Text(
+                    "♻️ Verwertet: " + verwertet.joinToString(", "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = StatusOk,
+                )
+            }
             val meta = buildString {
                 if (rec.zeitMinuten > 0) append("⏱ ${rec.zeitMinuten} Min")
                 if (rec.portionen > 0) {
@@ -351,22 +396,34 @@ private fun RecipeDetailView(
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text("⬅ Zurück") }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = {
-                busy = true
-                scope.launch {
-                    runCatching {
-                        if (detail.saved) {
-                            Repo.deleteSavedRecipe(detail.id)
-                            onDetailChange(detail.copy(saved = false))
-                        } else {
-                            Repo.saveRecipe(detail)
-                            onDetailChange(detail.copy(saved = true))
-                        }
-                    }.onFailure { onError(it.message ?: "Fehler beim Speichern") }
-                    busy = false
+            if (detail.custom) {
+                TextButton(onClick = {
+                    busy = true
+                    scope.launch {
+                        runCatching { Repo.deleteCustomRecipe(detail.id) }
+                            .onSuccess { onBack() }
+                            .onFailure { onError(it.message ?: "Fehler beim Löschen") }
+                        busy = false
+                    }
+                }, enabled = !busy) { Text("🗑 Löschen") }
+            } else {
+                TextButton(onClick = {
+                    busy = true
+                    scope.launch {
+                        runCatching {
+                            if (detail.saved) {
+                                Repo.deleteSavedRecipe(detail.id)
+                                onDetailChange(detail.copy(saved = false))
+                            } else {
+                                Repo.saveRecipe(detail)
+                                onDetailChange(detail.copy(saved = true))
+                            }
+                        }.onFailure { onError(it.message ?: "Fehler beim Speichern") }
+                        busy = false
+                    }
+                }, enabled = !busy) {
+                    Text(if (detail.saved) "✅ Gespeichert – entfernen?" else "💾 Speichern")
                 }
-            }, enabled = !busy) {
-                Text(if (detail.saved) "✅ Gespeichert – entfernen?" else "💾 Speichern")
             }
         }
 

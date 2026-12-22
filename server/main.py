@@ -96,6 +96,16 @@ def init_db() -> None:
                 data TEXT NOT NULL,
                 added_at TEXT DEFAULT ''
             );
+            CREATE TABLE IF NOT EXISTS custom_recipes (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                portionen INTEGER DEFAULT 4,
+                zeit_minuten INTEGER DEFAULT 0,
+                zutaten TEXT NOT NULL,
+                zubereitung TEXT DEFAULT '[]',
+                source TEXT DEFAULT '📸 Foto-Scan',
+                added_at TEXT DEFAULT ''
+            );
             """
         )
         # Katalog aus foods.json einspielen (neuere wins)
@@ -273,8 +283,15 @@ def delete_item(item_id: int):
 @app.get("/api/shopping")
 def list_shopping():
     with _db_lock, db() as conn:
-        rows = conn.execute("SELECT * FROM shopping ORDER BY done, id DESC").fetchall()
-    return [dict(r) for r in rows]
+        rows = [dict(r) for r in conn.execute("SELECT * FROM shopping ORDER BY done, id DESC").fetchall()]
+        cats = {r["id"]: r["category"] for r in conn.execute("SELECT id, category FROM catalog").fetchall()}
+    for r in rows:
+        cat = cats.get(r.get("food_id") or "", "")
+        if not cat:
+            m = match_food(r["name"])
+            cat = (m or {}).get("category", "")
+        r["category"] = cat or "Sonstiges"
+    return rows
 
 
 @app.post("/api/shopping", status_code=201)
@@ -287,6 +304,13 @@ def add_shopping(item: ShoppingIn):
         )
         row = conn.execute("SELECT * FROM shopping WHERE id=?", (cur.lastrowid,)).fetchone()
     return dict(row)
+
+
+@app.delete("/api/shopping/done", status_code=204)
+def clear_done_shopping():
+    """Alle abgehakten Einträge auf einmal löschen (muss VOR /{shopping_id} deklariert sein)."""
+    with _db_lock, db() as conn:
+        conn.execute("DELETE FROM shopping WHERE done=1")
 
 
 @app.patch("/api/shopping/{shopping_id}")
@@ -663,7 +687,7 @@ def recipe_matches(limit: int = Query(12, ge=1, le=50), q: str = Query("", descr
         raise HTTPException(400, "Kein Vorrat vorhanden – lege zuerst Artikel an.")
     ql = re.sub(r"[^a-zäöüß ]", "", q.lower()).strip()
     results = []
-    for rec in RECIPES:
+    for rec in RECIPES + _custom_recipe_rows():
         if ql:
             # Suchmodus: über alle Rezepte hinweg in Name + Zutaten suchen
             hay = rec["name"].lower() + " " + " ".join(rec["zutaten"]).lower()
@@ -725,7 +749,53 @@ def _is_saved(recipe_id: str) -> bool:
 @app.get("/api/recipe_detail/{recipe_id}")
 async def recipe_detail(recipe_id: str):
     """KI scannt das Rezept erst (strukturierte Zutaten + Zubereitung), dann wird der
-    Inventar-Check gemacht. Ergebnis wird gecacht."""
+    Inventar-Check gemacht. Ergebnis wird gecacht. Eigene Rezepte (own:) sind bereits
+    strukturiert und werden direkt geliefert."""
+    names = _stock_names()
+
+    def _build_zutaten(raw: list) -> list:
+        out = []
+        for ing in raw:
+            if not isinstance(ing, dict):
+                continue
+            nm = str(ing.get("name", "")).strip()
+            try:
+                menge = float(ing.get("menge")) if ing.get("menge") is not None else None
+            except (TypeError, ValueError):
+                menge = None
+            out.append({
+                "name": nm,
+                "menge": menge,
+                "einheit": str(ing.get("einheit", "") or ""),
+                "vorhanden": _ingredient_in_stock_names(nm, names),
+            })
+        return out
+
+    if recipe_id.startswith("own:"):
+        with _db_lock, db() as conn:
+            r = conn.execute("SELECT * FROM custom_recipes WHERE id=?", (recipe_id,)).fetchone()
+        if not r:
+            raise HTTPException(404, "Rezept nicht gefunden")
+        try:
+            zut_raw = json.loads(r["zutaten"])
+        except (json.JSONDecodeError, TypeError):
+            zut_raw = []
+        try:
+            zub = json.loads(r["zubereitung"])
+        except (json.JSONDecodeError, TypeError):
+            zub = []
+        return {
+            "id": r["id"],
+            "name": r["name"],
+            "beschreibung": "",
+            "zeit_minuten": r["zeit_minuten"],
+            "portionen": r["portionen"] or 4,
+            "zutaten": _build_zutaten(zut_raw),
+            "zubereitung": [str(s) for s in zub if str(s).strip()],
+            "source": r["source"],
+            "saved": False,
+            "custom": True,
+        }
     rec = next((r for r in RECIPES if r["id"] == recipe_id), None)
     if not rec:
         raise HTTPException(404, "Rezept nicht gefunden")
@@ -739,30 +809,17 @@ async def recipe_detail(recipe_id: str):
         ))
         cache[recipe_id] = parsed
         _save_parsed(cache)
-    names = _stock_names()
-    zutaten = []
-    for ing in parsed.get("zutaten", []):
-        nm = str(ing.get("name", "")).strip()
-        try:
-            menge = float(ing.get("menge")) if ing.get("menge") is not None else None
-        except (TypeError, ValueError):
-            menge = None
-        zutaten.append({
-            "name": nm,
-            "menge": menge,
-            "einheit": str(ing.get("einheit", "") or ""),
-            "vorhanden": _ingredient_in_stock_names(nm, names),
-        })
     return {
         "id": rec["id"],
         "name": rec["name"],
         "beschreibung": rec.get("beschreibung", ""),
         "zeit_minuten": int(parsed.get("zeit_minuten") or rec.get("zeit_minuten", 0) or 0),
         "portionen": int(rec.get("portionen", 4) or 4),
-        "zutaten": zutaten,
+        "zutaten": _build_zutaten(parsed.get("zutaten", [])),
         "zubereitung": [str(s) for s in parsed.get("zubereitung", []) if str(s).strip()],
         "source": rec.get("source", ""),
         "saved": _is_saved(rec["id"]),
+        "custom": False,
     }
 
 
@@ -805,6 +862,167 @@ def unsave_recipe(recipe_id: str):
             raise HTTPException(404, "Rezept nicht gespeichert")
 
 
+# ---------- Eigene Rezepte: Foto-Scan + CRUD ----------
+RECIPE_SCAN_PROMPT = """Du bist ein Experte dafür, Rezepte von Fotos zu lesen (Zeitung, Kochbuch, Bildschirm, Zettel).
+Extrahiere das Rezept aus dem Foto. Antworte NUR mit validem JSON in genau dieser Form, ohne weiteren Text:
+{"name": "...", "portionen": 4, "zeit_minuten": 40, "zutaten": [{"name": "...", "menge": 200, "einheit": "g"}], "zubereitung": ["Schritt 1", "Schritt 2"]}
+Regeln:
+- "menge" ist eine Zahl oder null; "einheit" nur aus: g, ml, Stück, EL, TL, Prise, Bund, Dose, Packung, Scheibe, Handvoll
+- 3-12 Zubereitungsschritte auf Deutsch, in Reihenfolge.
+- Wenn auf dem Foto KEIN Rezept erkennbar ist: {"name": "", "portionen": 0, "zeit_minuten": 0, "zutaten": [], "zubereitung": []}"""
+
+
+def _custom_recipe_rows() -> list[dict]:
+    with _db_lock, db() as conn:
+        rows = conn.execute("SELECT * FROM custom_recipes ORDER BY added_at DESC").fetchall()
+    out = []
+    for r in rows:
+        try:
+            zut = json.loads(r["zutaten"])
+        except (json.JSONDecodeError, TypeError):
+            zut = []
+        try:
+            zub = json.loads(r["zubereitung"])
+        except (json.JSONDecodeError, TypeError):
+            zub = []
+        out.append({
+            "id": r["id"],
+            "name": r["name"],
+            "beschreibung": "",
+            "zeit_minuten": r["zeit_minuten"],
+            "portionen": r["portionen"],
+            "zutaten": [z.get("name", "") for z in zut if isinstance(z, dict) and z.get("name")],
+            "source": r["source"],
+        })
+    return out
+
+
+@app.post("/api/recipes_scan")
+async def recipes_scan(file: UploadFile = File(...)):
+    """Liest ein Rezeptfoto (Zeitung/Kochbuch) per Vision-LLM aus. Gibt geparste Daten zurück,
+    ohne sie zu speichern — Speichern macht der Client über /api/custom_recipes."""
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "Leere Datei")
+    b64 = base64.b64encode(data).decode()
+    mime = file.content_type or "image/jpeg"
+    payload = {
+        "model": STRATA_MODEL,
+        "max_tokens": 3000,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": RECIPE_SCAN_PROMPT},
+                    {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+                ],
+            }
+        ],
+    }
+    try:
+        async with httpx.AsyncClient(timeout=STRATA_TIMEOUT) as client:
+            r = await client.post(f"{STRATA_URL}/chat/completions", json=payload)
+            r.raise_for_status()
+            text = r.json()["choices"][0]["message"]["content"]
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"LLM nicht erreichbar: {e}")
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise HTTPException(502, "LLM-Antwort kein JSON")
+    try:
+        result = json.loads(m.group(0))
+    except json.JSONDecodeError:
+        raise HTTPException(502, "LLM-JSON ungültig")
+    if not str(result.get("name", "")).strip() or not result.get("zutaten"):
+        raise HTTPException(422, "Auf dem Foto war kein Rezept erkennbar – versuch es mit einem besseren Foto.")
+    import secrets
+    result["id"] = "own:" + secrets.token_hex(6)
+    result["source"] = "📸 Foto-Scan"
+    result["saved"] = False
+    result["custom"] = True
+    # Direkt-Inventar-Check für die Vorschau
+    names = _stock_names()
+    for ing in result.get("zutaten", []):
+        if isinstance(ing, dict):
+            ing["vorhanden"] = _ingredient_in_stock_names(str(ing.get("name", "")), names)
+    return result
+
+
+class CustomRecipeIn(BaseModel):
+    id: str = ""
+    name: str
+    portionen: int = 4
+    zeit_minuten: int = 0
+    zutaten: list = []
+    zubereitung: list = []
+    source: str = "📸 Foto-Scan"
+
+
+@app.get("/api/custom_recipes")
+def list_custom_recipes():
+    return {"rezepte": _custom_recipe_rows()}
+
+
+@app.post("/api/custom_recipes", status_code=201)
+def save_custom_recipe(rec: CustomRecipeIn):
+    import secrets
+    rid = rec.id if rec.id.startswith("own:") else "own:" + secrets.token_hex(6)
+    with _db_lock, db() as conn:
+        conn.execute(
+            """INSERT OR REPLACE INTO custom_recipes (id,name,portionen,zeit_minuten,zutaten,zubereitung,source,added_at)
+               VALUES (?,?,?,?,?,?,?,?)""",
+            (rid, rec.name, rec.portionen, rec.zeit_minuten,
+             json.dumps(rec.zutaten, ensure_ascii=False), json.dumps(rec.zubereitung, ensure_ascii=False),
+             rec.source, dt.datetime.now().isoformat(timespec="seconds")),
+        )
+    return {"ok": True, "id": rid}
+
+
+@app.delete("/api/custom_recipes/{recipe_id}", status_code=204)
+def delete_custom_recipe(recipe_id: str):
+    with _db_lock, db() as conn:
+        cur = conn.execute("DELETE FROM custom_recipes WHERE id=?", (recipe_id,))
+        if cur.rowcount == 0:
+            raise HTTPException(404, "Rezept nicht gefunden")
+
+
+# ---------- „Bald ablaufen → verwerten“-Vorschläge ----------
+@app.get("/api/use_up")
+def use_up(limit: int = Query(6, ge=1, le=20), days: int = Query(3, ge=1, le=14)):
+    """Rezepte (Rezeptbuch + eigene), die Zutaten verwenden, die bald ablaufen oder abgelaufen sind."""
+    limit_date = (dt.date.today() + dt.timedelta(days=days)).isoformat()
+    with _db_lock, db() as conn:
+        soon_rows = conn.execute(
+            "SELECT name, expires_at FROM items WHERE expires_at != '' AND expires_at <= ? ORDER BY expires_at",
+            (limit_date,),
+        ).fetchall()
+        all_names = [r["name"].lower() for r in conn.execute("SELECT name FROM items").fetchall()]
+    ablaufend = [
+        {"name": r["name"], "expires_at": r["expires_at"]} for r in soon_rows
+    ]
+    soon_names = [r["name"].lower() for r in soon_rows]
+    if not all_names:
+        return {"rezepte": [], "ablaufend": ablaufend}
+    results = []
+    for rec in RECIPES + _custom_recipe_rows():
+        used = [z for z in rec["zutaten"] if soon_names and _ingredient_in_stock_names(z, soon_names)]
+        if not used:
+            continue
+        have, missing = 0, []
+        for z in rec["zutaten"]:
+            if _ingredient_in_stock_names(z, all_names):
+                have += 1
+            else:
+                missing.append(z)
+        score = have / max(1, len(rec["zutaten"]))
+        results.append({
+            **rec, "vorhanden": have, "fehlend": missing,
+            "score": round(score, 2), "verwertet": used,
+        })
+    results.sort(key=lambda r: (-len(r["verwertet"]), -r["score"]))
+    return {"rezepte": results[:limit], "ablaufend": ablaufend}
+
+
 # ---------- Backup: Export / Import ----------
 @app.get("/api/export")
 def export_data():
@@ -816,12 +1034,14 @@ def export_data():
             {"id": r["id"], "name": r["name"], "data": json.loads(r["data"]), "added_at": r["added_at"]}
             for r in conn.execute("SELECT * FROM saved_recipes ORDER BY id").fetchall()
         ]
+        custom = [dict(r) for r in conn.execute("SELECT * FROM custom_recipes ORDER BY id").fetchall()]
     return {
         "exported_at": dt.datetime.now().isoformat(timespec="seconds"),
         "version": 1,
         "items": items,
         "shopping": shopping,
         "saved_recipes": saved,
+        "custom_recipes": custom,
     }
 
 
@@ -833,10 +1053,12 @@ def import_data(payload: dict):
         raise HTTPException(400, "Ungültiges Backup (Schlüssel 'items' fehlt)")
     shopping = payload.get("shopping") or []
     saved = payload.get("saved_recipes") or []
+    custom = payload.get("custom_recipes") or []
     with _db_lock, db() as conn:
         conn.execute("DELETE FROM items")
         conn.execute("DELETE FROM shopping")
         conn.execute("DELETE FROM saved_recipes")
+        conn.execute("DELETE FROM custom_recipes")
         for it in items:
             if not str(it.get("name", "")).strip():
                 continue
@@ -868,10 +1090,24 @@ def import_data(payload: dict):
                 (rid, sv.get("name", rid), json.dumps(sv.get("data", {}), ensure_ascii=False),
                  sv.get("added_at", "") or dt.datetime.now().isoformat(timespec="seconds")),
             )
+        for cr in custom:
+            rid = str(cr.get("id", "")).strip()
+            if not rid or not str(cr.get("name", "")).strip():
+                continue
+            conn.execute(
+                """INSERT OR REPLACE INTO custom_recipes (id,name,portionen,zeit_minuten,zutaten,zubereitung,source,added_at)
+                   VALUES (?,?,?,?,?,?,?,?)""",
+                (rid, cr.get("name", ""), int(cr.get("portionen", 4) or 4), int(cr.get("zeit_minuten", 0) or 0),
+                 cr.get("zutaten") if isinstance(cr.get("zutaten"), str) else json.dumps(cr.get("zutaten", []), ensure_ascii=False),
+                 cr.get("zubereitung") if isinstance(cr.get("zubereitung"), str) else json.dumps(cr.get("zubereitung", []), ensure_ascii=False),
+                 cr.get("source", "📸 Foto-Scan"),
+                 cr.get("added_at", "") or dt.datetime.now().isoformat(timespec="seconds")),
+            )
         counts = {
             "items": conn.execute("SELECT COUNT(*) FROM items").fetchone()[0],
             "shopping": conn.execute("SELECT COUNT(*) FROM shopping").fetchone()[0],
             "saved_recipes": conn.execute("SELECT COUNT(*) FROM saved_recipes").fetchone()[0],
+            "custom_recipes": conn.execute("SELECT COUNT(*) FROM custom_recipes").fetchone()[0],
         }
     return {"ok": True, **counts}
 

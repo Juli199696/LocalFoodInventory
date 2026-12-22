@@ -160,6 +160,50 @@ object Repo {
     /** Backup-JSON importiert (ersetzt Inventar, Einkaufsliste, gespeicherte Rezepte). */
     suspend fun importJson(json: String): String = api { Api.post("/api/import", json) }
 
+    // ---------- Dark-Mode-Einstellung (null = System) ----------
+    private val _darkMode = MutableStateFlow<Boolean?>(null)
+    val darkMode = _darkMode.asStateFlow()
+
+    fun loadDarkMode(context: Context) {
+        val v = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("dark_mode", "auto")
+        _darkMode.value = when (v) { "on" -> true; "off" -> false; else -> null }
+    }
+
+    fun saveDarkMode(context: Context, mode: Boolean?) {
+        _darkMode.value = mode
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString("dark_mode", when (mode) { true -> "on"; false -> "off"; null -> "auto" }).apply()
+    }
+
+    suspend fun clearDoneShopping() = api {
+        Api.delete("/api/shopping/done")
+        refreshShopping()
+    }
+
+    suspend fun getUseUp(): UseUpResult = api {
+        Api.json.decodeFromString(Api.get("/api/use_up"))
+    }
+
+    /** Rezeptfoto per KI lesen (ohne zu speichern). */
+    suspend fun scanRecipe(file: java.io.File): RecipeDetail = api {
+        val body = Api.postMultipart("/api/recipes_scan", file)
+        Api.json.decodeFromString(body)
+    }
+
+    suspend fun saveCustomRecipe(d: RecipeDetail): String = api {
+        val req = CustomRecipeInReq(
+            id = d.id, name = d.name, portionen = d.portionen, zeitMinuten = d.zeitMinuten,
+            zutaten = d.zutaten, zubereitung = d.zubereitung, source = d.source,
+        )
+        val payload = Api.json.encodeToString(CustomRecipeInReq.serializer(), req)
+        val body = Api.post("/api/custom_recipes", payload)
+        Api.json.decodeFromString<CustomSaveResp>(body).id
+    }
+
+    suspend fun deleteCustomRecipe(id: String) = api {
+        Api.delete("/api/custom_recipes/$id")
+    }
+
     suspend fun getRecipeDetail(id: String): RecipeDetail = api {
         Api.json.decodeFromString(Api.get("/api/recipe_detail/$id"))
     }

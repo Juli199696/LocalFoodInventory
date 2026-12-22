@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -49,6 +50,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(modifier: Modifier = Modifier, context: Context, onOpenScan: () -> Unit = {}) {
     val serverUrl by Repo.serverUrl.collectAsState()
+    val darkMode by Repo.darkMode.collectAsState()
     var urlInput by remember(serverUrl) { mutableStateOf(serverUrl) }
     var status by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
@@ -143,6 +145,34 @@ fun SettingsScreen(modifier: Modifier = Modifier, context: Context, onOpenScan: 
                 }
                 if (checking) LinearProgressIndicator(Modifier.fillMaxWidth())
                 status?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("🎨 Dark Mode", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = darkMode == null,
+                        onClick = { Repo.saveDarkMode(context, null) },
+                        label = { Text("📱 System") },
+                    )
+                    FilterChip(
+                        selected = darkMode == false,
+                        onClick = { Repo.saveDarkMode(context, false) },
+                        label = { Text("☀️ Hell") },
+                    )
+                    FilterChip(
+                        selected = darkMode == true,
+                        onClick = { Repo.saveDarkMode(context, true) },
+                        label = { Text("🌙 Dunkel") },
+                    )
+                }
+                Text(
+                    "Gilt sofort für die ganze App. „System“ folgt der Android-Einstellung.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                )
             }
         }
 

@@ -43,9 +43,10 @@ private val LfiDarkColors = darkColorScheme(
 )
 
 @Composable
-fun LfiTheme(content: @Composable () -> Unit) {
+fun LfiTheme(darkOverride: Boolean? = null, content: @Composable () -> Unit) {
+    val dark = darkOverride ?: isSystemInDarkTheme()
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) LfiDarkColors else LfiColors,
+        colorScheme = if (dark) LfiDarkColors else LfiColors,
         shapes = Shapes(
             small = RoundedCornerShape(10.dp),
             medium = RoundedCornerShape(16.dp),

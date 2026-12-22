@@ -53,6 +53,7 @@ data class ShoppingItem(
     val emoji: String = "🛒",
     val quantity: String = "",
     val done: Int = 0,
+    val category: String = "",
 )
 
 @Serializable
@@ -73,6 +74,7 @@ data class Recipe(
     val zutaten: List<String> = emptyList(),
     val vorhanden: Int = 0,
     val fehlend: List<String> = emptyList(),
+    @SerialName("verwertet") val verwertet: List<String> = emptyList(),
 )
 
 @Serializable
@@ -97,6 +99,34 @@ data class RecipeDetail(
     val zubereitung: List<String> = emptyList(),
     val source: String = "",
     val saved: Boolean = false,
+    val custom: Boolean = false,
+    @SerialName("verwertet") val verwertet: List<String> = emptyList(),
+)
+
+@Serializable
+data class CustomRecipeInReq(
+    val id: String = "",
+    val name: String,
+    val portionen: Int = 4,
+    @SerialName("zeit_minuten") val zeitMinuten: Int = 0,
+    val zutaten: List<RecipeIngredient> = emptyList(),
+    val zubereitung: List<String> = emptyList(),
+    val source: String = "📸 Foto-Scan",
+)
+
+@Serializable
+data class CustomSaveResp(val ok: Boolean = false, val id: String = "")
+
+@Serializable
+data class UseUpItem(
+    val name: String,
+    @SerialName("expires_at") val expiresAt: String = "",
+)
+
+@Serializable
+data class UseUpResult(
+    val rezepte: List<Recipe> = emptyList(),
+    val ablaufend: List<UseUpItem> = emptyList(),
 )
 
 @Serializable

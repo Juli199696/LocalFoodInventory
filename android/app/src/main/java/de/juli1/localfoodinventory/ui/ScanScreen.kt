@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -88,6 +90,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import de.juli1.localfoodinventory.data.BarcodeProduct
 import de.juli1.localfoodinventory.data.Item
+import de.juli1.localfoodinventory.data.RecipeDetail
 import de.juli1.localfoodinventory.data.Repo
 import de.juli1.localfoodinventory.data.ScanItem
 import de.juli1.localfoodinventory.data.ScanResult
@@ -97,7 +100,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.Executors
 
-private enum class ScanMode(val label: String) { BARCODE("🔎 Barcode"), PHOTO("🤖 KI-Foto") }
+private enum class ScanMode(val label: String) { BARCODE("🔎 Barcode"), PHOTO("🤖 KI-Foto"), REZEPT("📖 Rezept") }
 
 @Composable
 fun ScanScreen(modifier: Modifier = Modifier) {
@@ -132,6 +135,7 @@ fun ScanScreen(modifier: Modifier = Modifier) {
         when (mode) {
             ScanMode.BARCODE -> BarcodeScanContent(hasPermission, Modifier.weight(1f))
             ScanMode.PHOTO -> PhotoScanContent(hasPermission, Modifier.weight(1f))
+            ScanMode.REZEPT -> RecipeScanContent(hasPermission, Modifier.weight(1f))
         }
     }
 }
@@ -556,6 +560,176 @@ private fun ScanItemRow(scanItem: ScanItem, checked: Boolean, onCheckedChange: (
 private fun InfoBox(text: String) {
     Card(Modifier.fillMaxWidth()) {
         Text(text, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/* ---------------- Rezept-Scan (Zeitung/Kochbuch-Fotos) ---------------- */
+
+private fun fmtScanMenge(v: Double): String {
+    val r = kotlin.math.round(v * 100.0) / 100.0
+    val s = if (r % 1.0 == 0.0) r.toLong().toString() else r.toString()
+    return s.replace('.', ',')
+}
+
+@Composable
+private fun RecipeScanContent(hasPermission: Boolean, modifier: Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var analyzing by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<RecipeDetail?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saved by remember { mutableStateOf(false) }
+
+    fun analyzeFile(file: File) {
+        analyzing = true
+        error = null
+        result = null
+        saved = false
+        scope.launch {
+            result = runCatching { Repo.scanRecipe(file) }.getOrNull()
+            if (result == null) {
+                error = "Rezept nicht erkannt – läuft der Server mit LLM-Verbindung? Versuch es mit einem klareren Foto."
+            }
+            analyzing = false
+        }
+    }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            analyzing = true
+            error = null
+            result = null
+            saved = false
+            val file = withContext(Dispatchers.IO) {
+                val f = File(context.cacheDir, "recipe_${System.currentTimeMillis()}.jpg")
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    f.outputStream().use { input.copyTo(it) }
+                }
+                f
+            }
+            analyzeFile(file)
+        }
+    }
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = {
+                    val dir = File(context.cacheDir, "captures").apply { mkdirs() }
+                    val file = File(dir, "recipe_${System.currentTimeMillis()}.jpg")
+                    CameraCapture.capture(file) { ok, err ->
+                        if (ok) analyzeFile(file)
+                        else error = err ?: "Kamera nicht verfügbar – bitte „Aus Galerie“ nutzen."
+                    }
+                },
+                enabled = !analyzing,
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Filled.CameraAlt, null)
+                Spacer(Modifier.width(6.dp))
+                Text("Rezept fotografieren")
+            }
+            OutlinedButton(
+                onClick = {
+                    galleryLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
+                enabled = !analyzing,
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(Icons.Filled.PhotoLibrary, null)
+                Spacer(Modifier.width(6.dp))
+                Text("Aus Galerie")
+            }
+        }
+        Text(
+            "Foto von Zeitung, Kochbuch oder Zettel — die KI liest Zutaten, Mengen und Zubereitung " +
+                "und du sicherst das Rezept in deinem Rezeptbuch.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Gray,
+        )
+
+        when {
+            analyzing -> Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(Modifier.height(12.dp))
+                    Text("🤖 KI liest das Rezept …", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Das lokale LLM extrahiert Zutaten und Schritte — das kann eine Weile dauern.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray,
+                    )
+                }
+            }
+
+            error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
+
+            result == null -> InfoBox(
+                if (hasPermission) "Tippe auf „Rezept fotografieren“ oder wähle ein Foto aus der Galerie."
+                else "Ohne Kamerafreigabe kannst du ein Rezeptfoto aus der Galerie auswerten.",
+            )
+
+            else -> {
+                val rec = result!!
+                Card(Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(rec.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(
+                            "⏱ ${rec.zeitMinuten} Min · 👥 ${rec.portionen} Portionen",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text("🛒 Zutaten", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        rec.zutaten.forEach { z ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (z.vorhanden) "✅" else "❌", style = MaterialTheme.typography.bodyMedium)
+                                Spacer(Modifier.width(8.dp))
+                                Text(z.name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                                if (z.menge != null) {
+                                    Text(
+                                        "${fmtScanMenge(z.menge)} ${z.einheit}".trim(),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                }
+                            }
+                        }
+                        if (rec.zubereitung.isNotEmpty()) {
+                            Text("👨‍🍳 Zubereitung", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            rec.zubereitung.forEachIndexed { i, step ->
+                                Row {
+                                    Text("${i + 1}.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(step, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        if (saved) {
+                            Text("✅ Gespeichert — findest du im Rezeptbuch!", color = StatusOk, fontWeight = FontWeight.Bold)
+                        } else {
+                            Button(
+                                onClick = {
+                                    scope.launch {
+                                        runCatching { Repo.saveCustomRecipe(rec) }
+                                        saved = true
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text("💾 In Rezeptbuch speichern") }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

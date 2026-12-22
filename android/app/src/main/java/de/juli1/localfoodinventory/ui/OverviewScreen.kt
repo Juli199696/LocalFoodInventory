@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -44,7 +45,7 @@ import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun OverviewScreen(modifier: Modifier = Modifier) {
+fun OverviewScreen(modifier: Modifier = Modifier, onUseUp: () -> Unit = {}) {
     val items by Repo.items.collectAsState()
     val soon = items.filter { it.status == "soon" }.sortedBy { it.expiresAt }
     val expired = items.filter { it.status == "expired" }.sortedBy { it.expiresAt }
@@ -67,6 +68,26 @@ fun OverviewScreen(modifier: Modifier = Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard("🧊 Kühlschrank", "$fridgeCount", "Artikel", FridgeBlue, Modifier.weight(1f))
                 StatCard("📦 Lager", "$pantryCount", "Artikel", PantryAmber, Modifier.weight(1f))
+            }
+        }
+
+        if (expired.isNotEmpty() || soon.isNotEmpty()) {
+            item {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("⏰ Vorrat retten", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        val names = (expired + soon).take(4).joinToString(", ") { it.name }
+                        val rest = (expired.size + soon.size).let { if (it > 4) " +${it - 4} weitere" else "" }
+                        Text(
+                            "$names$rest",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.Gray,
+                        )
+                        OutlinedButton(onClick = onUseUp, modifier = Modifier.fillMaxWidth()) {
+                            Text("🍳 Rezepte finden, die sie verwerten")
+                        }
+                    }
+                }
             }
         }
 
